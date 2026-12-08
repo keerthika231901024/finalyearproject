@@ -126,7 +126,7 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, []);
 
-  const background = "min-h-screen bg-[radial-gradient(circle_at_top_right,_#ffedd5,_#fffbf5_40%,_#fffbf5)] text-slate-100";
+  const background = "min-h-screen bg-[#111827] text-slate-100";
 
   if (!ready) return <main className={background} />;
   if (needsOnboarding) {
@@ -148,7 +148,7 @@ export default function App() {
   return (
     <VoiceProvider pages={voicePages} go={go}>
     <main className={`${background} flex`}>
-      <nav className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-line bg-[#fff5ea] px-3 py-5" aria-label="Main">
+      <nav className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-line bg-[#0b0f19] px-3 py-5" aria-label="Main">
         <div className="mb-5 flex items-center gap-2.5 px-2">
           <Logo size={38} />
           <div>
@@ -163,7 +163,7 @@ export default function App() {
               {visible.filter((p) => p.group === group).map((p) => (
                 <button key={p.id} onClick={() => go(p.id)} aria-current={page === p.id ? "page" : undefined}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13px] transition ${
-                    page === p.id ? "bg-[#ffedd5] font-semibold text-[#9a3412]" : "text-slate-300 hover:bg-[#ffedd5]/60 hover:text-slate-100"}`}>
+                    page === p.id ? "bg-neon/15 font-semibold text-neon" : "text-slate-300 hover:bg-white/[0.05] hover:text-slate-100"}`}>
                   <Icon name={p.icon} size={17} className={page === p.id ? "text-neon" : ""} />{L(p.id, p.label)}
                 </button>
               ))}
@@ -182,7 +182,7 @@ export default function App() {
       {alerts.length > 0 && (
         <div className="fixed bottom-5 right-5 z-50 w-80 space-y-2" role="alert">
           {alerts.map((a) => (
-            <div key={`${a.id}-${a.title}`} className="rounded-2xl border border-neon bg-[#ffffff] p-4 shadow-2xl">
+            <div key={`${a.id}-${a.title}`} className="rounded-2xl border border-neon bg-[#1a2233] p-4 shadow-2xl">
               <p className="flex items-center gap-2 text-sm font-semibold text-neon"><Icon name="bell" size={16} />{a.title}</p>
               <p className="mt-1 text-base text-slate-100">{a.message}</p>
               <button onClick={() => setAlerts((list) => list.filter((x) => x !== a))}
@@ -200,11 +200,11 @@ export default function App() {
 function VoiceBar({ L }: { L: (key: string) => string }) {
   const voice = useVoiceCommander();
   return (
-    <div className="mt-4 rounded-2xl border border-line bg-[#ffffff] p-3 shadow-soft">
+    <div className="mt-4 rounded-2xl border border-line bg-[#111827] p-3 shadow-soft">
       <div className="flex items-center gap-2">
         <button onClick={voice.listenOnce} aria-label={voice.listening && !voice.handsFree ? "Stop listening" : "Speak"}
           className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
-            voice.listening ? "border-neon bg-neon text-[#ffffff]" : "border-transparent bg-[#ffedd5] text-neon hover:bg-neon hover:text-[#ffffff]"}`}>
+            voice.listening ? "border-neon bg-neon text-[#0b0f19]" : "border-transparent bg-neon/15 text-neon hover:bg-neon hover:text-[#0b0f19]"}`}>
           <Icon name={voice.listening && !voice.handsFree ? "stop" : "mic"} size={16} />
         </button>
         <div className="min-w-0 flex-1">

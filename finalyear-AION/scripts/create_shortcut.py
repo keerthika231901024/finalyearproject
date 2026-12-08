@@ -17,7 +17,7 @@ ICON = ROOT / "backend" / "desktop" / "aion.ico"
 
 
 def make_icon(path: Path = ICON) -> Path:
-    """The AION logo (white speech bubble on a warm orange tile), as a multi-size .ico.
+    """The AION logo (dark speech bubble on a lime tile), as a multi-size .ico.
 
     Matches frontend/src/components/Logo.tsx. Drawn at 16x on a 64-unit grid, then scaled down smoothly.
     """
@@ -26,9 +26,9 @@ def make_icon(path: Path = ICON) -> Path:
     k = 16
     big = 64 * k
     u = lambda *v: tuple(x * k for x in v)  # noqa: E731
-    # Orange diagonal gradient (#fb923c -> #ea580c), clipped to a rounded square.
+    # Lime diagonal gradient (#bef264 -> #84cc16), clipped to a rounded square.
     grad = Image.new("RGBA", (big, big))
-    top, bottom = (251, 146, 60), (234, 88, 12)
+    top, bottom = (190, 242, 100), (132, 204, 22)
     gd = ImageDraw.Draw(grad)
     for i in range(2 * big):
         t = i / (2 * big - 1)
@@ -40,13 +40,13 @@ def make_icon(path: Path = ICON) -> Path:
     img.paste(grad, (0, 0), mask)
 
     draw = ImageDraw.Draw(img)
-    white = (255, 255, 255, 255)
+    white = (11, 15, 25, 255)  # bubble colour
     draw.rounded_rectangle(u(16, 13, 50, 41), radius=9 * k, fill=white)   # bubble
     draw.polygon([u(22, 36), u(30, 40), u(22, 48)], fill=white)            # tail
     for cx in (27, 39):                                                     # friendly eyes
-        draw.ellipse(u(cx - 3, 24, cx + 3, 30), fill=(234, 88, 12, 255))
+        draw.ellipse(u(cx - 3, 24, cx + 3, 30), fill=(163, 230, 53, 255))
     spark = [(50, 43), (51.8, 47.2), (56, 49), (51.8, 50.8), (50, 55), (48.2, 50.8), (44, 49), (48.2, 47.2)]
-    draw.polygon([u(x, y) for x, y in spark], fill=(255, 247, 237, 255))
+    draw.polygon([u(x, y) for x, y in spark], fill=(11, 15, 25, 255))
 
     path.parent.mkdir(parents=True, exist_ok=True)
     img.resize((256, 256), Image.LANCZOS).save(

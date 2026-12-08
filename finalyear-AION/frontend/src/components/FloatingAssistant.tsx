@@ -257,7 +257,7 @@ export default function FloatingAssistant() {
           <button
             type="button"
             onClick={() => setMinimized(false)}
-            className="flex items-center gap-2 rounded-full border border-[#ea580c]/40 bg-[#ffffff]/95 px-4 py-2 text-sm font-semibold text-slate-100 shadow-lg shadow-slate-950/40 transition hover:scale-[1.02]"
+            className="flex items-center gap-2 rounded-full border border-neon/40 bg-[#1a2233]/95 px-4 py-2 text-sm font-semibold text-slate-100 shadow-lg shadow-slate-950/40 transition hover:scale-[1.02]"
             aria-label="Open AION"
           >
             <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]" />
@@ -265,7 +265,7 @@ export default function FloatingAssistant() {
           </button>
         ) : (
           <div className="w-[380px] max-w-[92vw] rounded-card border border-line bg-panel/95 shadow-float backdrop-blur">
-            <div className="flex items-center justify-between rounded-t-card bg-gradient-to-r from-[#fff7ed] via-[#ffedd5] to-[#fff7ed] px-4 py-3">
+            <div className="flex items-center justify-between rounded-t-card bg-gradient-to-r from-[#1a2233] via-[#222c40] to-[#1a2233] px-4 py-3">
               <div>
                 <p className="text-sm uppercase tracking-[0.2em] text-neon">AION</p>
                 <p className="text-xs text-slate-300">State: {iconState}</p>
@@ -355,7 +355,7 @@ export default function FloatingAssistant() {
                 </div>
               )}
 
-              <div className="max-h-40 space-y-1 overflow-auto rounded-xl border border-line bg-[#fff7ed] p-2 text-[11px] text-slate-400">
+              <div className="max-h-40 space-y-1 overflow-auto rounded-xl border border-line bg-[#111827] p-2 text-[11px] text-slate-400">
                 {log.length === 0 ? <p>No execution log yet.</p> : log.map((entry: string) => <p key={entry}>{entry}</p>)}
               </div>
 

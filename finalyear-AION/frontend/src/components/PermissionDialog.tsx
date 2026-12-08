@@ -37,7 +37,7 @@ export default function PermissionDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <div className="w-96 max-w-[90vw] rounded-xl border border-line bg-panel shadow-xl">
         {/* Header */}
-        <div className="border-b border-line bg-gradient-to-r from-[#fff7ed] via-[#ffedd5] to-[#fff7ed] px-6 py-4 rounded-t-xl">
+        <div className="border-b border-line bg-gradient-to-r from-[#1a2233] via-[#222c40] to-[#1a2233] px-6 py-4 rounded-t-xl">
           <h2 className="text-sm font-semibold text-neon uppercase tracking-wider">Permission Required</h2>
         </div>
 

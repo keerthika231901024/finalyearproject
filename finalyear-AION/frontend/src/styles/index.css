@@ -14,8 +14,8 @@
 html,
 body {
   margin: 0;
-  background: #fffbf5;
-  color: #1c1917;
+  background: #111827;
+  color: #f1f5f9;
 }
 
 .no-scrollbar { scrollbar-width: none; }
