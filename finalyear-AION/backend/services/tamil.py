@@ -131,6 +131,11 @@ def _when(text: str) -> tuple[str | None, str]:
 def translate_tamil(text: str) -> str | None:
     """English for an everyday Tamil command, or None when it is not one."""
     t = " ".join(text.replace("?", " ").replace("!", " ").split()).strip(" .,")
+    # Emergency first, before "உதவி செய்" is shortened to "உதவி" (= what can I say).
+    if re.fullmatch(r"(?:எனக்கு\s*)?(?:அவசரம்|ஆபத்து|உதவி\s*(?:வேண்டும்|வேணும்|தேவை|செய்யுங்கள்|செய்யுங்க|பண்ணுங்க)|"
+                    r"(?:என்னை\s*)?(?:காப்பாத்து|காப்பாற்று|காப்பாத்துங்க|காப்பாற்றுங்கள்)|"
+                    r"உடம்பு\s*சரியில்லை|நான்\s*விழுந்துவிட்டேன்|கீழே\s*விழுந்துட்டேன்)", t):
+        return "emergency"
     t = _POLITE_END.sub("", t).strip()
     t = _HELPER.sub("", t).strip()
     if not t:
@@ -149,6 +154,12 @@ def translate_tamil(text: str) -> str | None:
         (r"(மேலே|மேல)\s*(போ|ஸ்க்ரோல்|தள்ளு|நகர்த்து|ஏற்று)?", "scroll up"),
         (r"(என்டர்|அனுப்பு|சமர்ப்பி|சப்மிட்)", "press enter"),
         (r"(அழி|கிளியர்)", "clear"),
+        (r"(இந்த\s*|இந்தப்\s*)?(பக்கத்தை|பக்கம்|திரையை|திரை)\s*(படி|வாசி|படிச்சு\s*காட்டு|படித்துக்\s*காட்டு|சத்தமா\s*படி)", "read this page"),
+        (r"(என்\s*)?(குறிப்புகளை|குறிப்புகள்|குறிப்பு|நோட்ஸ்|நோட்ஸை)\s*(படி|வாசி|படிச்சு\s*காட்டு)", "read my notes"),
+        (r"(என்\s*)?(ஷாப்பிங்\s*லிஸ்ட்|ஷாப்பிங்\s*பட்டியல்)\S*\s*(படி|வாசி)", "read my shopping list"),
+        (r"(என்\s*)?(நினைவூட்டல்களை|நினைவூட்டல்கள்|நினைவூட்டல்|ரிமைண்டர்)\S*\s*(படி|வாசி|படிச்சு\s*காட்டு)", "read my reminders"),
+        (r"(பெரிய|பெருசா|பெரிதாக)\s*(எழுத்து|எழுத்துக்கள்|எழுத்துகள்)\S*(\s*(காட்டு|போடு|வை|மாற்று))?", "bigger text"),
+        (r"(சிறிய|சாதாரண)\s*(எழுத்து|எழுத்துக்கள்)\S*(\s*(காட்டு|போடு|வை|மாற்று))?", "normal text"),
         (r"(அடுத்த|அடுத்தது)\s*(பாட்டு|பாடல்)?", "next song"),
         (r"(முந்தைய|முந்தையது|போன)\s*(பாட்டு|பாடல்)", "previous song"),
         (r"(ஒலி|சத்தம்|சவுண்ட்)\s*(இயக்கு|ஆன்|திரும்ப வை)|அன்மியூட்", "unmute"),
@@ -162,12 +173,16 @@ def translate_tamil(text: str) -> str | None:
         return "tell me about my pc"
 
     # ---------------------------------------------------------- reminders
-    if re.search(r"நினைவூட்டு|நினைவுபடுத்து|ஞாபகப்படுத்து|ஞாபகம் படுத்து|ரிமைண்ட்|நினைவூட்டல் வை", t):
+    daily = re.search(r"தினமும்|தினசரி|ஒவ்வொரு\s*நாளும்|டெய்லி|நாள்தோறும்", t)
+    medicine = re.search(r"மாத்திரை|மருந்து|இன்சுலின்|டேப்லெட்", t)
+    if re.search(r"நினைவூட்டு|நினைவுபடுத்து|ஞாபகப்படுத்து|ஞாபகம் படுத்து|ரிமைண்ட்|நினைவூட்டல் வை", t) or (daily and medicine):
         when, rest = _when(t)
         if when:
             task = re.sub(r"(எனக்கு|என்னை|என்று|னு|ன்னு|நினைவூட்டு\S*|நினைவுபடுத்து\S*|ஞாபகப்படுத்து\S*|ஞாபகம் படுத்து\S*|"
-                          r"ரிமைண்ட்\S*|நினைவூட்டல்\S*|வை)", " ", rest)
+                          r"ரிமைண்ட்\S*|நினைவூட்டல்\S*|வை|தினமும்|தினசரி|ஒவ்வொரு\s*நாளும்|டெய்லி|நாள்தோறும்)", " ", rest)
             task = " ".join(task.split()).strip(" ,.")
+            if daily:
+                return f"remind me every day {when} to {task or 'மாத்திரை சாப்பிடு'}"
             return f"remind me {when} to {task or 'நினைவூட்டல்'}"
     m = re.search(r"(\d+)\s*(?:நிமிட|நிமிஷ)\S*\s*(?:டைமர்|டைமர்|timer)", t)
     if m:
@@ -332,6 +347,8 @@ def tamil_reply(action: str | None, output: dict[str, Any] | None, ok: bool = Tr
             return "அந்த ஆப் இந்தக் கணினியில் கிடைக்கவில்லை."
         if action == "get_weather":
             return "அந்த ஊரின் வானிலை கிடைக்கவில்லை."
+        if action == "emergency_alert":
+            return "அவசர தொடர்புகள் அமைக்கப்படவில்லை. செட்டிங்ஸில் “அவசர உதவி” பகுதியில் தேர்ந்தெடுங்கள்."
         if action == "send_whatsapp":
             return "அவருடைய நம்பர் என்னிடம் இல்லை. “அம்மா நம்பர் 98765 43210 சேமி” என்பது போல் சொல்லிச் சேமியுங்கள்."
         return "மன்னிக்கவும், அதைச் செய்ய முடியவில்லை."
@@ -363,6 +380,10 @@ def tamil_reply(action: str | None, output: dict[str, Any] | None, ok: bool = Tr
         return "இணையதளம் திறக்கப்பட்டது."
     if action == "google_search":
         return f"கூகுளில் தேடுகிறேன்: {o.get('query', '')}."
+    if action == "set_reminder" and (o.get("reminder") or {}).get("repeat") == "daily":
+        r = o["reminder"]
+        clock = _ta_time(r.get("due_at"), now=datetime.fromisoformat(r["due_at"]))  # same day: no date words
+        return f"சரி, தினமும் {clock} நினைவூட்டுகிறேன்: {r.get('message', '')}."
     if action == "set_reminder":
         r = o.get("reminder") or {}
         return f"சரி, {_ta_time(r.get('due_at'))} நினைவூட்டுகிறேன்: {r.get('message', '')}."
@@ -413,6 +434,13 @@ def tamil_reply(action: str | None, output: dict[str, Any] | None, ok: bool = Tr
         return f"{o.get('contact', '')}-க்கான மெசேஜ் வாட்ஸ்அப்பில் தயார். அனுப்ப Enter அழுத்துங்கள்."
     if action == "save_contact":
         return f"{o.get('name', '')} நம்பர் சேமிக்கப்பட்டது."
+    if action == "emergency_alert":
+        sent, typed = o.get("sent_to") or [], o.get("typed_for") or []
+        if sent:
+            return f"உதவி செய்தி {', '.join(sent)}-க்கு அனுப்பப்பட்டது. அமைதியாக இருங்கள், உதவி வரும்."
+        if typed:
+            return f"உதவி செய்தி {', '.join(typed)}-க்கு தயார். அனுப்ப Enter அழுத்துங்கள்."
+        return "உதவி செய்தியை அனுப்ப முடியவில்லை."
     if action == "list_contacts":
         n = len(o.get("contacts") or [])
         return f"{n} தொடர்புகள் சேமிக்கப்பட்டுள்ளன." if n else "தொடர்புகள் எதுவும் சேமிக்கப்படவில்லை."

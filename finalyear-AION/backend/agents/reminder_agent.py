@@ -5,6 +5,9 @@ ReminderService checks every few seconds and, when one is due, shows a Windows
 notification, plays the notification sound and tells the open AION window
 (which can read it aloud). A reminder that came due while AION was closed is
 shown once when AION starts again, marked as missed.
+
+Daily reminders ("every day at 8 am take my tablets") stay PENDING: each time
+one fires its due time moves to the next day.
 """
 
 from __future__ import annotations
@@ -24,11 +27,12 @@ from backend.models.database_models import ReminderRecord
 log = logging.getLogger("aion.reminders")
 
 _MAX_AHEAD = timedelta(days=366)
+REPEATS = ("", "daily")
 
 
 def _row(r: ReminderRecord) -> dict[str, Any]:
     return {"id": r.id, "message": r.message, "kind": r.kind, "due_at": r.due_at.isoformat(timespec="seconds"),
-            "status": r.status, "created_at": r.created_at.isoformat(timespec="seconds")}
+            "status": r.status, "created_at": r.created_at.isoformat(timespec="seconds"), "repeat": r.repeat or ""}
 
 
 def describe_due(due: datetime, now: datetime | None = None) -> str:
@@ -51,8 +55,11 @@ class ReminderAgent(BaseAgent):
     def __init__(self, clock: Callable[[], datetime] | None = None) -> None:
         self._now = clock or datetime.now
 
-    def set_reminder(self, message: str, due_at: str) -> dict[str, Any]:
+    def set_reminder(self, message: str, due_at: str, repeat: str = "") -> dict[str, Any]:
         message = " ".join(str(message).split())[:500] or "Reminder"
+        repeat = (repeat or "").strip().lower()
+        if repeat not in REPEATS:
+            raise ValueError("Reminders can repeat every day, or happen once.")
         try:
             due = datetime.fromisoformat(str(due_at))
         except ValueError as exc:
@@ -60,18 +67,23 @@ class ReminderAgent(BaseAgent):
         now = self._now()
         if due.tzinfo is not None:
             due = due.astimezone().replace(tzinfo=None)
+        if repeat == "daily":
+            while due <= now:
+                due += timedelta(days=1)
         if due <= now - timedelta(seconds=5):
             raise ValueError("That time has already passed. Say a time in the future.")
         if due - now > _MAX_AHEAD:
             raise ValueError("Reminders can be set up to one year ahead.")
         with SessionLocal() as db:
-            row = ReminderRecord(message=message, kind="reminder", due_at=due.replace(microsecond=0))
+            row = ReminderRecord(message=message, kind="reminder", due_at=due.replace(microsecond=0), repeat=repeat)
             db.add(row)
             db.commit()
             db.refresh(row)
             out = _row(row)
+        when = (f"every day at {due.strftime('%I:%M %p').lstrip('0')}" if repeat == "daily"
+                else describe_due(due, now))
         return {"action": "set_reminder", "status": "COMPLETED", "reminder": out, "reminder_id": out["id"],
-                "message": f"OK, I'll remind you {describe_due(due, now)}: {message}."}
+                "message": f"OK, I'll remind you {when}: {message}."}
 
     def set_timer(self, minutes: float, label: str = "") -> dict[str, Any]:
         try:
@@ -154,17 +166,25 @@ class ReminderService:
         self._task: asyncio.Task | None = None
 
     def due(self) -> list[dict[str, Any]]:
-        """Marks every due reminder as DONE and returns them (each fires exactly once)."""
+        """Returns every due reminder. One-off reminders become DONE (they fire exactly once);
+        daily ones move on to their next time, so a missed day fires once, not repeatedly."""
         now = self._now()
         fired = []
         with SessionLocal() as db:
             rows = db.scalars(select(ReminderRecord).where(ReminderRecord.status == "PENDING",
                                                            ReminderRecord.due_at <= now)).all()
             for r in rows:
-                r.status = "DONE"
-                r.fired_at = now
                 item = _row(r)
                 item["missed"] = (now - r.due_at) > timedelta(minutes=2)
+                r.fired_at = now
+                if r.repeat == "daily":
+                    nxt = r.due_at
+                    while nxt <= now:
+                        nxt += timedelta(days=1)
+                    r.due_at = nxt
+                else:
+                    r.status = "DONE"
+                    item["status"] = "DONE"
                 fired.append(item)
             db.commit()
         return fired

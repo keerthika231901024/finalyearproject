@@ -76,7 +76,8 @@ export default function ResultView({ action, output }: { action?: string | null;
   }
   if (["media_control", "open_application", "set_dark_mode", "open_settings_page", "take_screenshot", "set_reminder",
        "set_timer", "cancel_reminder", "add_note", "remove_note", "open_website", "google_search", "current_time",
-       "calculate", "send_whatsapp", "save_contact", "remove_contact"].includes(a)) {
+       "calculate", "send_whatsapp", "save_contact", "remove_contact", "emergency_alert",
+       "set_emergency_contacts"].includes(a)) {
     return <p className="text-sm text-slate-100">{output.message}</p>;
   }
 

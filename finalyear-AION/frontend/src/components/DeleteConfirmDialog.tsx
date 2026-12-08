@@ -1,3 +1,6 @@
+/** Marker the confirm flow passes for an emergency help alert. */
+export const EMERGENCY = "EMERGENCY_HELP_ALERT";
+
 type Props = {
   itemPath: string;
   itemType: "file" | "folder";
@@ -14,6 +17,24 @@ export default function DeleteConfirmDialog({
   loading = false
 }: Props) {
   const fileName = itemPath.split("\\").pop() || itemPath.split("/").pop() || "item";
+
+  if (itemPath === EMERGENCY) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" role="alertdialog" aria-label="Emergency help">
+        <div className="w-[30rem] max-w-[92vw] rounded-2xl border-2 border-danger bg-panel p-7 text-center shadow-xl">
+          <p className="text-3xl font-bold text-danger">Send help alert?</p>
+          <p className="mt-3 text-base text-slate-200">AION will send a WhatsApp message to your emergency contacts asking them to call or check on you now.</p>
+          <p className="mt-2 text-sm text-slate-400">Say “yes” or “no”, or tap a button.</p>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <button className="rounded-xl border border-line px-4 py-4 text-lg text-slate-200 hover:bg-panel2" onClick={onCancel} disabled={loading}>No, cancel</button>
+            <button autoFocus className="rounded-xl bg-danger px-4 py-4 text-lg font-bold text-[#ffffff] hover:brightness-110" onClick={onConfirm} disabled={loading}>
+              {loading ? "Sending…" : "Yes, send help"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // A message to a real person: show who and the exact words; it cannot be undone.
   const whatsapp = /^WhatsApp message to (.+?): “([\s\S]*)”$/.exec(itemPath);

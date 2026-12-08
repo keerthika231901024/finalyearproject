@@ -3,6 +3,7 @@ import {
   answerVoiceQuestion, hasVoiceQuestion, setHandsFreeActive, setUiLanguage, speak, stopVoice, uiLanguage,
 } from "../hooks/useVoice";
 import { ApiError, saveVoiceSettings, sendJSON, voiceStatus } from "../services/features";
+import { readNotes, readPage, readReminders, setEasyView } from "../services/accessibility";
 
 /**
  * Voice control of the whole app, so AION can be used without hands:
@@ -74,9 +75,11 @@ const NO = /^(no|nope|cancel|deny|don'?t|do not|stop|nahi|illa|இல்லை|�
 
 export const HELP_TA = "நீங்கள் சொல்லலாம்: பாட்டு போடு. சத்தம் கூட்டு. வாட்ஸ்அப் திற. 10 நிமிடம் கழித்து தண்ணீர் குடிக்க நினைவூட்டு. "
   + "சென்னை வானிலை. என் கணினி பற்றி சொல்லு. செட்டிங்ஸ்க்கு போ. பின்னால் போ. கீழே போ. நிறுத்து. "
+  + "இந்தப் பக்கத்தை படி. பெரிய எழுத்து. அவசர நேரத்தில் உதவி வேண்டும் என்று சொல்லுங்கள். "
   + "கை இல்லா முறையில் ஒவ்வொரு முறையும் முதலில் ஐயன் என்று சொல்லுங்கள்.";
 export const HELP = "You can say: play music. Set volume to 50. Open WhatsApp. Remind me in 10 minutes to drink water. "
   + "Weather in Chennai. Tell me about my PC. Go to settings. Go back. Scroll down. Click a button by its name. "
+  + "Read this page. Read my reminders. Bigger text. In an emergency, say help me. "
   + "Type, followed by words. Stop. In hands-free mode, start each request with AION.";
 
 function visibleClickables(): HTMLElement[] {
@@ -209,6 +212,18 @@ export function VoiceProvider({ pages, go, children }: { pages: VoicePage[]; go:
       return;
     }
     if (/^(help|what can i say|what can you do|commands)$/.test(t)) { speak(uiLanguage() === "ta" ? HELP_TA : HELP, true); return; }
+
+    // Read aloud and easy-to-see mode.
+    if (/^(read (this |the )?(page|screen)|read (it|aloud|it out|out loud)|read to me)$/.test(t)) { readPage(); return; }
+    const notesList = /^read (?:out )?(?:my |the )?(?:(shopping|to-?do|todo) list|notes?(?: and lists?)?|lists?)$/.exec(t);
+    if (notesList) { void readNotes(notesList[1]?.replace("todo", "to-do")); return; }
+    if (/^read (?:out )?(?:my |the )?(reminders?|alarms?)$/.test(t)) { void readReminders(); return; }
+    if (/^((turn |switch )?on )?(easy[- ]?(to[- ]?see|view|reading)|big(ger)? (text|letters|font)|large (text|letters|font))( mode)?( on)?$|^make (the |it )?(text |letters |everything )?bigger$/.test(t)) {
+      void setEasyView(true, true); return;
+    }
+    if (/^(turn |switch )?off (easy[- ]?(to[- ]?see|view|reading)|big(ger)? (text|letters|font))( mode)?$|^(easy[- ]?(to[- ]?see|view)|big text)( mode)? off$|^(normal|small(er)?) (text|letters|font)$|^make (the |it )?(text |letters |everything )?smaller$/.test(t)) {
+      void setEasyView(false, true); return;
+    }
 
     if (/^(go )?back$/.test(t)) { window.history.back(); return; }
     if (/^(go )?(home|to home)$/.test(t)) { go("home"); return; }

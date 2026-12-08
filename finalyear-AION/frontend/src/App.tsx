@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ComponentType } from "react";
 import Icon from "./components/Icon";
 import Logo from "./components/Logo";
+import { applyEasyView, easyViewOn, onEasyViewChange, readPage, setEasyView } from "./services/accessibility";
 import Onboarding from "./components/Onboarding";
 import { speak } from "./hooks/useVoice";
 import AssistantPage from "./pages/AssistantPage";
@@ -51,11 +52,11 @@ const TA_LABELS: Record<string, string> = {
   Everyday: "அன்றாடம்", Work: "வேலை", Intelligence: "நுண்ணறிவு", System: "அமைப்பு",
   tagline: "அன்றாட AI உதவியாளர்கள்", signedIn: "பயனர்", simple: "எளிய முறை",
   voice: "குரல்", press: "அழுத்திப் பேசுங்கள்", listening: "கேட்கிறேன்…", wake: "“ஐயன்…” என்று சொல்லுங்கள்",
-  starting: "தொடங்குகிறது…", handsFree: "கை இல்லா முறை",
+  starting: "தொடங்குகிறது…", handsFree: "கை இல்லா முறை", readPage: "படி", bigText: "பெரிய எழுத்து",
 };
 const EN_LABELS: Record<string, string> = {
   tagline: "Everyday AI agents", signedIn: "Signed in as", simple: "Simple mode", voice: "Voice", press: "Press to speak",
-  listening: "Listening…", wake: "Listening for “AION…”", starting: "Starting…", handsFree: "Hands-free",
+  listening: "Listening…", wake: "Listening for “AION…”", starting: "Starting…", handsFree: "Hands-free", readPage: "Read page", bigText: "Bigger text",
 };
 
 function pageFromHash() {
@@ -79,6 +80,7 @@ export default function App() {
       const name = data?.preferences?.user_name;
       setUserName(name || "");
       setSimple(data?.preferences?.simple_mode === "1");
+      applyEasyView(data?.preferences?.easy_view === "1");
       setLang(String(data?.preferences?.voice_language || "en-IN").startsWith("ta") ? "ta" : "en");
       setNeedsOnboarding(!name);
     });
@@ -199,6 +201,8 @@ export default function App() {
 /** Speak button and hands-free switch, on every page. */
 function VoiceBar({ L }: { L: (key: string) => string }) {
   const voice = useVoiceCommander();
+  const [easy, setEasy] = useState(easyViewOn());
+  useEffect(() => onEasyViewChange(setEasy), []);
   return (
     <div className="mt-4 rounded-2xl border border-line bg-[#111827] p-3 shadow-soft">
       <div className="flex items-center gap-2">
@@ -222,6 +226,15 @@ function VoiceBar({ L }: { L: (key: string) => string }) {
           <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-[#ffffff] shadow transition-all ${voice.handsFree ? "left-[18px]" : "left-0.5"}`} />
         </span>
       </button>
+      <div className="mt-2 grid grid-cols-2 gap-1.5">
+        <button onClick={readPage} className="flex items-center justify-center gap-1.5 rounded-lg border border-line px-2 py-1.5 text-[11px] text-slate-300 hover:border-neon hover:text-neon">
+          <Icon name="speaker" size={13} />{L("readPage")}
+        </button>
+        <button onClick={() => void setEasyView(!easy)} aria-pressed={easy}
+          className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] ${easy ? "border-neon bg-neon/15 text-neon" : "border-line text-slate-300 hover:border-neon hover:text-neon"}`}>
+          <span className="text-[13px] font-bold leading-none">A+</span>{L("bigText")}
+        </button>
+      </div>
       {voice.heard && <p className="mt-2 truncate text-[11px] text-slate-400">“{voice.heard}”</p>}
       {voice.error && <p className="mt-1 text-[11px] text-warn">{voice.error}</p>}
     </div>

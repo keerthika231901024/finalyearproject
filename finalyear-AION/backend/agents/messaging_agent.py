@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import ctypes
+import json
 import os
 import re
 import time
@@ -26,6 +27,7 @@ from sqlalchemy import select
 from backend.agents.base_agent import BaseAgent
 from backend.memory.database import SessionLocal
 from backend.models.database_models import ContactRecord
+from backend.security.crypto import blind_index
 
 # Family words in Tamil script -> the way they are usually saved ("Amma").
 _TAMIL_NAMES = {
@@ -68,7 +70,7 @@ def find_contact(name: str) -> dict[str, str] | None:
     if not key:
         return None
     with SessionLocal() as db:
-        row = db.scalar(select(ContactRecord).where(ContactRecord.key == key))
+        row = db.scalar(select(ContactRecord).where(ContactRecord.key == blind_index(key)))
         return {"name": row.name, "phone": row.phone} if row else None
 
 
@@ -100,7 +102,8 @@ class MessagingAgent(BaseAgent):
     """WhatsApp messages to the user's saved contacts, always confirmed first."""
 
     name = "MessagingAgent"
-    EXECUTABLE_ACTIONS = frozenset({"send_whatsapp", "save_contact", "list_contacts", "remove_contact"})
+    EXECUTABLE_ACTIONS = frozenset({"send_whatsapp", "save_contact", "list_contacts", "remove_contact",
+                                    "emergency_alert", "set_emergency_contacts", "get_emergency_contacts"})
 
     def __init__(self, opener: Callable[[str], None] | None = None, in_front: Callable[[], bool] | None = None,
                  press_enter: Callable[[], None] | None = None, sleep: Callable[[float], None] | None = None) -> None:
@@ -127,26 +130,26 @@ class MessagingAgent(BaseAgent):
         display = re.sub(r"('s|’s)$", "", display).strip()
         display = display[:1].upper() + display[1:] if display.isascii() else display
         with SessionLocal() as db:
-            row = db.scalar(select(ContactRecord).where(ContactRecord.key == key))
+            row = db.scalar(select(ContactRecord).where(ContactRecord.key == blind_index(key)))
             if row:
                 row.phone, row.name = number, display
             else:
-                db.add(ContactRecord(key=key, name=display[:64], phone=number))
+                db.add(ContactRecord(key=blind_index(key), name=display[:64], phone=number))
             db.commit()
         return {"action": "save_contact", "status": "COMPLETED", "name": display, "phone": number,
                 "message": f"Saved {display}'s number (+{number}). Now you can say \"say hi to {display}\"."}
 
     def list_contacts(self) -> dict[str, Any]:
         with SessionLocal() as db:
-            rows = db.scalars(select(ContactRecord).order_by(ContactRecord.name)).all()
-            contacts = [{"name": r.name, "phone": r.phone} for r in rows]
+            rows = db.scalars(select(ContactRecord)).all()  # names are encrypted, so sort here
+            contacts = sorted(({"name": r.name, "phone": r.phone} for r in rows), key=lambda c: c["name"].lower())
         return {"action": "list_contacts", "status": "COMPLETED", "contacts": contacts,
                 "message": f"{len(contacts)} contact(s) saved." if contacts else "No contacts saved yet."}
 
     def remove_contact(self, name: str) -> dict[str, Any]:
         key = contact_key(name)
         with SessionLocal() as db:
-            row = db.scalar(select(ContactRecord).where(ContactRecord.key == key))
+            row = db.scalar(select(ContactRecord).where(ContactRecord.key == blind_index(key)))
             if not row:
                 return {"action": "remove_contact", "status": "FAILED", "error": "Not found",
                         "message": f"No contact called {name}."}
@@ -191,6 +194,70 @@ class MessagingAgent(BaseAgent):
         result["message"] = (f"Sent \"{text}\" to {person['name']} on WhatsApp." if sent else
                              f"The message to {person['name']} is typed in WhatsApp. Press Enter to send it.")
         return result
+
+    # ------------------------------------------------------------ emergency
+    def get_emergency_contacts(self) -> dict[str, Any]:
+        from backend.memory.preferences import get_preference
+
+        try:
+            names = [str(n) for n in json.loads(get_preference("emergency_contacts", "[]") or "[]")]
+        except ValueError:
+            names = []
+        note = get_preference("emergency_note", "") or ""
+        return {"action": "get_emergency_contacts", "status": "COMPLETED", "names": names, "note": note,
+                "message": (f"Emergency contacts: {', '.join(names)}." if names else "No emergency contacts chosen yet.")}
+
+    def set_emergency_contacts(self, names: list[str], note: str = "") -> dict[str, Any]:
+        from backend.memory.preferences import set_preference
+
+        chosen: list[str] = []
+        for name in names or []:
+            person = find_contact(str(name))
+            if person is None:
+                raise LookupError(f"{name} is not in your contacts. Save their number first.")
+            if person["name"] not in chosen:
+                chosen.append(person["name"])
+        if len(chosen) > 5:
+            raise ValueError("Choose up to 5 emergency contacts.")
+        note = " ".join(str(note or "").split())[:300]
+        set_preference("emergency_contacts", json.dumps(chosen))
+        set_preference("emergency_note", note)
+        return {"action": "set_emergency_contacts", "status": "COMPLETED", "names": chosen, "note": note,
+                "message": (f"Saved. In an emergency say \"help me\" and AION will alert {', '.join(chosen)}."
+                            if chosen else "Emergency contacts cleared.")}
+
+    def emergency_alert(self, send: bool = True) -> dict[str, Any]:
+        """WhatsApp "please help" to every emergency contact (the user confirms first)."""
+        from backend.memory.preferences import get_preference
+
+        setup = self.get_emergency_contacts()
+        if not setup["names"]:
+            raise LookupError("No emergency contacts are set. Choose them in Settings > Emergency help.")
+        who = get_preference("user_name", "") or "Your family member"
+        text = (f"HELP NEEDED: {who} asked AION for help at {time.strftime('%I:%M %p').lstrip('0')}. "
+                "Please call or check on them right away.")
+        if setup["note"]:
+            text += f" {setup['note']}"
+        results, failed = [], []
+        for name in setup["names"]:
+            try:
+                r = self.send_whatsapp(name, text, send=send)
+                results.append({"name": r["contact"], "sent": r["sent"]})
+            except Exception as exc:  # noqa: BLE001 - try every contact, report each
+                failed.append({"name": name, "error": str(exc)})
+        sent = [r["name"] for r in results if r["sent"]]
+        typed = [r["name"] for r in results if not r["sent"]]
+        parts = []
+        if sent:
+            parts.append(f"Help alert sent to {', '.join(sent)}.")
+        if typed:
+            parts.append(f"The alert is typed for {', '.join(typed)}; press Enter in WhatsApp to send.")
+        if failed:
+            parts.append(f"Could not reach {', '.join(f['name'] for f in failed)}.")
+        status = "COMPLETED" if results else "FAILED"
+        return {"action": "emergency_alert", "status": status, "sent_to": sent, "typed_for": typed,
+                "failed": failed, "message_text": text, "message": " ".join(parts) or "No alert could be sent.",
+                **({"error": failed[0]["error"]} if not results else {})}
 
     def execute(self, action: str, parameters: dict[str, Any]) -> dict[str, Any]:
         if action not in self.EXECUTABLE_ACTIONS:

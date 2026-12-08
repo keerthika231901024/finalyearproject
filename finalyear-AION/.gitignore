@@ -35,3 +35,6 @@ evaluation/results/*.tmp
 
 # Local database (personal settings, history, notes); created automatically on first run
 database/aion.db
+
+# Encryption secret for contact lookups (DPAPI-protected, per PC) - never commit
+database/*.key

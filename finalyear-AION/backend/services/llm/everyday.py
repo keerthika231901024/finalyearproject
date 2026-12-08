@@ -234,6 +234,13 @@ def interpret_everyday(goal: str, now: datetime | None = None) -> GoalInterpreta
     now = now or datetime.now()
     home = Path.home()
 
+    # ------------------------------------------------------------ emergency
+    # Sends nothing by itself: emergency_alert is HIGH risk, so the user confirms first.
+    if re.fullmatch(r"(?:emergency|sos|help me|help me please|i need help|i need (?:some )?help now|please help(?: me)?|"
+                    r"send help|get help|call for help|alert my family|i(?:'m| am) in danger|i fell(?: down)?|"
+                    r"i(?:'m| am) not well|i(?:'m| am) not feeling well)[.!]*", low):
+        return _one("Send an emergency help alert to your family", "emergency_alert", "MessagingAgent", {})
+
     # ------------------------------------------------------- media control
     if re.fullmatch(r"(pause|stop|resume|continue)( the)?( music| song| songs| playing| playback| video)?( playing)?", low) \
             or re.fullmatch(r"(play|unpause)( the)? (music|song)? ?again", low):
@@ -339,7 +346,9 @@ def interpret_everyday(goal: str, now: datetime | None = None) -> GoalInterpreta
                 label = lab.group(1)
             return _one(f"Set a timer", "set_timer", "ReminderAgent",
                         {"minutes": round(mins, 3), **({"label": label} if label else {})})
-    if re.search(r"\b(remind me|reminders?|alarms?|wake me)\b", low):
+    daily = bool(re.search(r"\b(every\s*day|everyday|daily|each day|every (?:morning|evening|night|afternoon))\b", low))
+    medicine = re.search(r"\b(tablets?|medicines?|pills?|medication|insulin|syrup)\b", low)
+    if re.search(r"\b(remind me|reminders?|alarms?|wake me)\b", low) or (daily and medicine):
         if re.search(r"\b(show|list|what are|what's|my reminders|upcoming)\b", low) and not re.search(r"\bremind me to\b", low):
             return _one("Show your reminders", "list_reminders", "ReminderAgent", {})
         if re.search(r"\b(cancel|delete|remove|clear)\b", low):
@@ -356,6 +365,16 @@ def interpret_everyday(goal: str, now: datetime | None = None) -> GoalInterpreta
         msg = re.sub(r"\b(?:at|by|in|after|tomorrow|today|tonight|this (?:morning|evening|afternoon))\b.*$", "", msg,
                      flags=re.I).strip(" ,.") or msg
         msg = re.sub(r"^(?:at|in|after)\s+.*?\s+to\s+", "", msg, flags=re.I).strip(" ,.") or "Reminder"
+        if daily:
+            msg = re.sub(r"\b(every\s*day|everyday|daily|each day|every (?:morning|evening|night|afternoon))\b", "",
+                         msg, flags=re.I)
+            msg = " ".join(msg.split()).strip(" ,.")
+            if not msg or msg.lower() in {"reminder", "remind me"}:
+                msg = f"Take your {medicine.group(1)}" if medicine else "Reminder"
+            elif not mm and medicine:
+                msg = f"Take {msg}" if not re.match(r"(?i)take\b", msg) else msg
+            return _one(f"Remind you every day at {due:%I:%M %p}: {msg}", "set_reminder", "ReminderAgent",
+                        {"message": msg, "due_at": due.isoformat(timespec="seconds"), "repeat": "daily"})
         return _one(f"Remind you {due:%I:%M %p}: {msg}", "set_reminder", "ReminderAgent",
                     {"message": msg, "due_at": due.isoformat(timespec="seconds")})
 

@@ -6,7 +6,7 @@ import { runTool } from "../services/features";
 import { useSecureAction } from "../hooks/useSecureAction";
 import { runPlanFlow } from "../services/runPlan";
 
-type Reminder = { id: number; message: string; kind: string; due_at: string; status: string };
+type Reminder = { id: number; message: string; kind: string; due_at: string; status: string; repeat?: string };
 type Note = { id: number; list: string; text: string };
 
 export default function RemindersNotesPage() {
@@ -16,6 +16,8 @@ export default function RemindersNotesPage() {
   const [newReminder, setNewReminder] = useState("");
   const [newNote, setNewNote] = useState("");
   const [list, setList] = useState("notes");
+  const [medicine, setMedicine] = useState("");
+  const [medTime, setMedTime] = useState("08:00");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,6 +66,21 @@ export default function RemindersNotesPage() {
   }
 
   const lists = [...new Set(["notes", ...notes.map((n) => n.list)])];
+  const daily = reminders.filter((r) => r.repeat === "daily");
+  const upcoming = reminders.filter((r) => r.repeat !== "daily");
+
+  function addDaily(e: React.FormEvent) {
+    e.preventDefault();
+    const [h, m] = medTime.split(":").map(Number);
+    const due = new Date();
+    due.setHours(h, m, 0, 0);
+    if (due.getTime() <= Date.now()) due.setDate(due.getDate() + 1);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const local = `${due.getFullYear()}-${pad(due.getMonth() + 1)}-${pad(due.getDate())}T${pad(h)}:${pad(m)}:00`;
+    const name = medicine.trim();
+    void tool("set_reminder", { message: /^take/i.test(name) ? name : `Take ${name}`, due_at: local, repeat: "daily" });
+    setMedicine("");
+  }
 
   return (
     <div className="space-y-4">
@@ -72,7 +89,30 @@ export default function RemindersNotesPage() {
       <ErrorNote error={error} />
       {message && <p className="text-sm text-neon">{message}</p>}
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card title={`Upcoming (${reminders.length})`}>
+        <Card title={`Daily medicine & routines (${daily.length})`}>
+          <form className="mb-3 grid grid-cols-[1fr_auto_auto] gap-2" onSubmit={addDaily}>
+            <input value={medicine} onChange={(e) => setMedicine(e.target.value)} className={inputClass}
+              placeholder="Medicine, e.g. “BP tablet” or “insulin”" aria-label="Medicine name" />
+            <input type="time" value={medTime} onChange={(e) => setMedTime(e.target.value)} className={inputClass} aria-label="Time" required />
+            <Button kind="primary" disabled={!medicine.trim() || !medTime}>Add</Button>
+          </form>
+          <p className="mb-3 text-xs text-slate-400">Repeats every day and is spoken aloud. You can also say “remind me every day at 8 am to take my tablets” or “தினமும் காலை 8 மணிக்கு மாத்திரை சாப்பிட நினைவூட்டு”.</p>
+          {daily.length === 0 ? <Empty>No daily reminders yet.</Empty> : (
+            <ul className="space-y-1">
+              {daily.map((r) => (
+                <li key={r.id} className="flex items-center gap-2 rounded-lg border border-line/60 px-3 py-2 text-sm">
+                  <Icon name="clock" size={15} className="text-neon" />
+                  <span className="w-20 text-slate-300">{new Date(r.due_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</span>
+                  <span className="flex-1 text-slate-100">{r.message}</span>
+                  <span className="rounded-full bg-neon/15 px-2 py-0.5 text-[11px] text-neon">Every day</span>
+                  <Button small kind="ghost" onClick={() => tool("cancel_reminder", { reminder_id: r.id })}>Stop</Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card title={`Upcoming (${upcoming.length})`}>
           <form className="mb-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); void viaAssistant(`remind me ${newReminder}`); setNewReminder(""); }}>
             <input value={newReminder} onChange={(e) => setNewReminder(e.target.value)} className={inputClass}
               placeholder="Remind me… “at 5 pm to call mom”, “in 20 minutes to take medicine”" />
@@ -81,9 +121,9 @@ export default function RemindersNotesPage() {
           <div className="mb-3 flex gap-2">
             {[1, 5, 10, 30].map((m) => <Button key={m} small onClick={() => viaAssistant(`set a ${m} minute timer`)}>{m} min</Button>)}
           </div>
-          {reminders.length === 0 ? <Empty>No upcoming reminders.</Empty> : (
+          {upcoming.length === 0 ? <Empty>No upcoming reminders.</Empty> : (
             <ul className="space-y-1">
-              {reminders.map((r) => (
+              {upcoming.map((r) => (
                 <li key={r.id} className="flex items-center gap-2 rounded-lg border border-line/60 px-3 py-2 text-sm">
                   <Icon name={r.kind === "timer" ? "clock" : "bell"} size={15} className="text-slate-400" />
                   <span className="text-slate-400">{new Date(r.due_at).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}</span>

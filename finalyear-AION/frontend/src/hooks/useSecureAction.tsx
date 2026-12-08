@@ -4,6 +4,7 @@ import PermissionDialog, { type PermissionRequest } from "../components/Permissi
 import { grantPermission } from "../services/api";
 import { ApiError } from "../services/features";
 import { setVoiceQuestion, uiLanguage } from "./useVoice";
+import { EMERGENCY } from "../components/DeleteConfirmDialog";
 
 type Missing = { capability: string; scope: string };
 
@@ -57,7 +58,10 @@ export function useSecureAction() {
   const confirm = (path: string) => new Promise<boolean>((resolve) => {
     resolver.current = resolve;
     setConfirmPath(path);
-    setVoiceQuestion((yes) => { setConfirmPath(null); resolve(yes); }, `Please confirm: ${path}.`);
+    setVoiceQuestion((yes) => { setConfirmPath(null); resolve(yes); }, path === EMERGENCY
+      ? (uiLanguage() === "ta" ? "உங்கள் குடும்பத்திற்கு உதவி செய்தி அனுப்பவா? ஆம் அல்லது இல்லை சொல்லுங்கள்."
+        : "Send a help alert to your family now? Say yes or no.")
+      : `Please confirm: ${path}.`);
   });
 
   async function grantAll(missing: Missing[], action: string): Promise<boolean> {

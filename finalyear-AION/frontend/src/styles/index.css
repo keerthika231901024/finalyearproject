@@ -24,3 +24,11 @@ body {
 /* Friendly two-tone icons: soft filled shapes with a rounded outline. */
 /* Two-tone icons: closed shapes get a soft fill of the icon colour. */
 .duo rect, .duo circle, .duo ellipse, .duo .f { fill: currentColor; fill-opacity: 0.18; }
+
+/* Easy-to-see mode: everything larger, stronger contrast, clearer focus. */
+html.easy body { zoom: 1.22; }
+html.easy .text-slate-400, html.easy .text-slate-500 { color: #e2e8f0 !important; }
+html.easy .text-slate-300 { color: #f1f5f9 !important; }
+html.easy .border-line, html.easy .border-line\/60 { border-color: #64748b !important; }
+html.easy :focus-visible { outline: 3px solid #a3e635 !important; outline-offset: 2px; }
+html.easy ::placeholder { color: #cbd5e1 !important; }

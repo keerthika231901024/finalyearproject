@@ -128,7 +128,7 @@ ACTION_SPECS: dict[str, ActionSpec] = {
     "open_settings_page": ActionSpec({"page": TEXT}, ("page",), RiskLevel.LOW),
     "take_screenshot": ActionSpec({"folder": P_WRITE, "delay_seconds": ANY}, ("folder",), RiskLevel.MEDIUM),
     # ReminderAgent / NotesAgent (AION's own data)
-    "set_reminder": ActionSpec({"message": TEXT, "due_at": TEXT}, ("message", "due_at"), RiskLevel.LOW),
+    "set_reminder": ActionSpec({"message": TEXT, "due_at": TEXT, "repeat": TEXT}, ("message", "due_at"), RiskLevel.LOW),
     "set_timer": ActionSpec({"minutes": ANY, "label": TEXT}, ("minutes",), RiskLevel.LOW),
     "list_reminders": ActionSpec({"include_done": ANY}, (), RiskLevel.LOW),
     "cancel_reminder": ActionSpec({"reminder_id": ANY, "all_pending": ANY}, (), RiskLevel.LOW),
@@ -145,6 +145,9 @@ ACTION_SPECS: dict[str, ActionSpec] = {
     "calculate": ActionSpec({"expression": TEXT}, ("expression",), RiskLevel.LOW),
     # MessagingAgent: a message to a real person cannot be taken back, so it is always confirmed.
     "send_whatsapp": ActionSpec({"contact": TEXT, "message": TEXT, "send": ANY}, ("contact", "message"), RiskLevel.HIGH),
+    "emergency_alert": ActionSpec({"send": ANY}, (), RiskLevel.HIGH),
+    "set_emergency_contacts": ActionSpec({"names": ANY, "note": TEXT}, ("names",), RiskLevel.LOW),
+    "get_emergency_contacts": ActionSpec({}, (), RiskLevel.LOW),
     "save_contact": ActionSpec({"name": TEXT, "phone": TEXT}, ("name", "phone"), RiskLevel.LOW),
     "list_contacts": ActionSpec({}, (), RiskLevel.LOW),
     "remove_contact": ActionSpec({"name": TEXT}, ("name",), RiskLevel.LOW),

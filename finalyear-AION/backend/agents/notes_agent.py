@@ -67,11 +67,12 @@ class NotesAgent(BaseAgent):
                 q = q.where(NoteRecord.list_name == clean_list_name(list_name))
             if note_id is not None:
                 q = q.where(NoteRecord.id == int(note_id))
-            elif text:
-                q = q.where(NoteRecord.text.ilike(f"%{text.strip()}%"))
-            elif not (clear and list_name):
+            elif not text and not (clear and list_name):
                 raise ValueError("Say which note to remove, or which list to clear.")
             rows = db.scalars(q).all()
+            if note_id is None and text:  # note text is encrypted at rest, so match after decrypting
+                needle = text.strip().lower()
+                rows = [r for r in rows if needle in (r.text or "").lower()]
             if text and not clear:
                 rows = rows[:1]
             for r in rows:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from backend.security.crypto import EncryptedText
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -11,8 +12,8 @@ class GoalRecord(Base):
     __tablename__ = "goals"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    text: Mapped[str] = mapped_column(Text, nullable=False)
-    normalized_goal: Mapped[str] = mapped_column(String(255), index=True)
+    text: Mapped[str] = mapped_column(EncryptedText, nullable=False)
+    normalized_goal: Mapped[str] = mapped_column(EncryptedText, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     workflows: Mapped[list["WorkflowRecord"]] = relationship(back_populates="goal")
@@ -23,7 +24,7 @@ class WorkflowRecord(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     goal_id: Mapped[int] = mapped_column(ForeignKey("goals.id"), nullable=False)
-    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    name: Mapped[str] = mapped_column(EncryptedText, nullable=False)
     status: Mapped[str] = mapped_column(String(32), default="PENDING")
     approved: Mapped[bool] = mapped_column(Boolean, default=False)
     execution_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -47,7 +48,7 @@ class WorkflowTaskRecord(Base):
     task_id: Mapped[str] = mapped_column(String(128), nullable=False)
     action: Mapped[str] = mapped_column(String(64), nullable=False)
     agent: Mapped[str] = mapped_column(String(64), nullable=False)
-    parameters: Mapped[str] = mapped_column(Text, default="{}")
+    parameters: Mapped[str] = mapped_column(EncryptedText, default="{}")
     ordering: Mapped[int] = mapped_column(Integer, default=0)
 
     workflow: Mapped[WorkflowRecord] = relationship(back_populates="tasks")
@@ -62,9 +63,9 @@ class ExecutionHistoryRecord(Base):
     action: Mapped[str] = mapped_column(String(64), nullable=False)
     agent: Mapped[str] = mapped_column(String(64), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False)
-    message: Mapped[str] = mapped_column(Text, default="")
+    message: Mapped[str] = mapped_column(EncryptedText, default="")
     execution_time: Mapped[float] = mapped_column(Float, default=0.0)
-    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error: Mapped[str | None] = mapped_column(EncryptedText, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     workflow: Mapped[WorkflowRecord] = relationship(back_populates="executions")
@@ -88,7 +89,7 @@ class UserPreferenceRecord(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     key: Mapped[str] = mapped_column(String(128), unique=True)
-    value: Mapped[str] = mapped_column(Text)
+    value: Mapped[str] = mapped_column(EncryptedText)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
@@ -118,12 +119,12 @@ class UndoJournalRecord(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
     workflow_id: Mapped[str] = mapped_column(String(64), index=True)
-    workflow_name: Mapped[str] = mapped_column(String(255), default="")
+    workflow_name: Mapped[str] = mapped_column(EncryptedText, default="")
     task_id: Mapped[str] = mapped_column(String(128), default="")
     action: Mapped[str] = mapped_column(String(64))
-    description: Mapped[str] = mapped_column(Text, default="")
+    description: Mapped[str] = mapped_column(EncryptedText, default="")
     # JSON list of {"action", "parameters", "description", "guard"} steps.
-    inverse: Mapped[str] = mapped_column(Text, default="[]")
+    inverse: Mapped[str] = mapped_column(EncryptedText, default="[]")
     reversible: Mapped[bool] = mapped_column(Boolean, default=True)
     status: Mapped[str] = mapped_column(String(32), default="APPLIED")  # APPLIED/UNDONE/PARTIAL/FAILED
     undone_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
@@ -139,9 +140,9 @@ class WorkflowRunRecord(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
     workflow_db_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     workflow_id: Mapped[str] = mapped_column(String(64), index=True)
-    goal: Mapped[str] = mapped_column(Text, default="")
+    goal: Mapped[str] = mapped_column(EncryptedText, default="")
     signature: Mapped[str] = mapped_column(String(64), index=True)
-    template: Mapped[str] = mapped_column(Text, default="[]")  # JSON task list
+    template: Mapped[str] = mapped_column(EncryptedText, default="[]")  # JSON task list
     source: Mapped[str] = mapped_column(String(32), default="assistant")
     status: Mapped[str] = mapped_column(String(32), default="COMPLETED")
     task_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -157,9 +158,9 @@ class LearnedWorkflowRecord(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     signature: Mapped[str] = mapped_column(String(64), index=True)
-    name: Mapped[str] = mapped_column(String(255))
-    goal: Mapped[str] = mapped_column(Text, default="")
-    tasks: Mapped[str] = mapped_column(Text, default="[]")
+    name: Mapped[str] = mapped_column(EncryptedText)
+    goal: Mapped[str] = mapped_column(EncryptedText, default="")
+    tasks: Mapped[str] = mapped_column(EncryptedText, default="[]")
     run_count: Mapped[int] = mapped_column(Integer, default=0)
     last_run_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -173,13 +174,13 @@ class ScheduleRecord(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     learned_id: Mapped[int] = mapped_column(Integer, index=True)
-    name: Mapped[str] = mapped_column(String(255))
+    name: Mapped[str] = mapped_column(EncryptedText)
     interval_minutes: Mapped[int] = mapped_column(Integer, default=1440)
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     next_run_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     last_run_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_status: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    last_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    last_message: Mapped[str | None] = mapped_column(EncryptedText, nullable=True)
 
 
 class ConversationTurnRecord(Base):
@@ -189,25 +190,26 @@ class ConversationTurnRecord(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
-    goal: Mapped[str] = mapped_column(Text)
+    goal: Mapped[str] = mapped_column(EncryptedText)
     workflow_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    summary: Mapped[str] = mapped_column(Text, default="")
-    files: Mapped[str] = mapped_column(Text, default="[]")
-    folders: Mapped[str] = mapped_column(Text, default="[]")
+    summary: Mapped[str] = mapped_column(EncryptedText, default="")
+    files: Mapped[str] = mapped_column(EncryptedText, default="[]")
+    folders: Mapped[str] = mapped_column(EncryptedText, default="[]")
 
 
 class ReminderRecord(Base):
-    """A reminder or timer. Fired once as a Windows notification and in the app."""
+    """A reminder or timer, fired as a Windows notification and in the app (once, or every day)."""
 
     __tablename__ = "reminders"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
-    message: Mapped[str] = mapped_column(String(500))
+    message: Mapped[str] = mapped_column(EncryptedText)
     kind: Mapped[str] = mapped_column(String(16), default="reminder")  # reminder | timer
     due_at: Mapped[datetime] = mapped_column(DateTime, index=True)  # local time
     status: Mapped[str] = mapped_column(String(16), default="PENDING", index=True)  # PENDING|DONE|CANCELLED
     fired_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    repeat: Mapped[str] = mapped_column(String(16), default="")  # "" (once) | "daily"
 
 
 class NoteRecord(Base):
@@ -218,7 +220,7 @@ class NoteRecord(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     list_name: Mapped[str] = mapped_column(String(64), default="notes", index=True)
-    text: Mapped[str] = mapped_column(Text)
+    text: Mapped[str] = mapped_column(EncryptedText)
     deleted: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
 
 
@@ -229,6 +231,6 @@ class ContactRecord(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
-    key: Mapped[str] = mapped_column(String(64), unique=True, index=True)  # normalised name for lookup
-    name: Mapped[str] = mapped_column(String(64))
-    phone: Mapped[str] = mapped_column(String(20))  # digits with country code, no "+"
+    key: Mapped[str] = mapped_column(String(64), unique=True, index=True)  # blind index of the normalised name
+    name: Mapped[str] = mapped_column(EncryptedText)
+    phone: Mapped[str] = mapped_column(EncryptedText)  # digits with country code, no "+"

@@ -1,4 +1,5 @@
 import { approveWorkflow, executeWorkflow } from "./api";
+import { EMERGENCY } from "../components/DeleteConfirmDialog";
 
 type SecureFlow = {
   confirm: (what: string) => Promise<boolean>;
@@ -14,7 +15,8 @@ export async function runPlanFlow(plan: any, secure: SecureFlow): Promise<{ ok: 
   const risky = plan.tasks.filter((t: any) => t.requires_confirmation);
   if (risky.length) {
     const p = risky[0].parameters;
-    const what = risky[0].action === "send_whatsapp"
+    const what = risky[0].action === "emergency_alert" ? EMERGENCY
+      : risky[0].action === "send_whatsapp"
       ? `WhatsApp message to ${p.contact}: “${p.message}”`
       : String(p.path ?? p.source ?? `${risky[0].action} (${risky.length} step(s))`);
     if (!(await secure.confirm(what))) return { ok: false, message: "Cancelled. Nothing was changed." };

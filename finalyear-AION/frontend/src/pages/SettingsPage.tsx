@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import ContactsCard from "../components/ContactsCard";
+import EmergencyCard from "../components/EmergencyCard";
+import { easyViewOn, onEasyViewChange, setEasyView } from "../services/accessibility";
 import Icon from "../components/Icon";
 import { Button, Card, ErrorNote, Field, PageHeader, inputClass } from "../components/ui";
 import { speak, useVoice } from "../hooks/useVoice";
@@ -42,6 +44,9 @@ export default function SettingsPage() {
       setError(e.message || String(e));
     }
   }
+
+  const [easy, setEasy] = useState(easyViewOn());
+  useEffect(() => onEasyViewChange(setEasy), []);
 
   async function toggleSimple(on: boolean) {
     setSimple(on);
@@ -148,6 +153,12 @@ export default function SettingsPage() {
           </label>
           <p className="mt-2 text-[11px] text-slate-400">Good for family members who are not technical. Advanced pages
             (Workflow Studio, Monitor, Evaluation, Security…) come back when this is turned off.</p>
+          <label className="mt-4 flex items-center gap-2 text-sm text-slate-200">
+            <input type="checkbox" checked={easy} onChange={(e) => void setEasyView(e.target.checked)} />
+            Easy-to-see mode: bigger text and buttons, stronger contrast
+          </label>
+          <p className="mt-1 text-[11px] text-slate-400">Or say “bigger text” / “பெரிய எழுத்து”. Say “read this page” to hear
+            what is on the screen, or “read my reminders”.</p>
           <div className="mt-4">
             <Field label="Your city (for the weather)">
               <div className="flex gap-2">
@@ -159,6 +170,7 @@ export default function SettingsPage() {
         </Card>
 
         <ContactsCard />
+        <EmergencyCard />
 
         <Card title="Profile">
           <Field label="Your name"><input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></Field>
