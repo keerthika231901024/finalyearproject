@@ -17,6 +17,7 @@ export function friendlyPermission(m: Missing): string {
       case "browser_access": return "இணையத்தைப் பயன்படுத்த (YouTube, இணையதளங்கள், வானிலை, Google) AION-க்கு அனுமதி தரலாமா?";
       case "application_access": return `“${m.scope}” ஆப்பைத் திறக்க AION-க்கு அனுமதி தரலாமா?`;
       case "document_generation": return "உங்களுக்காக ஆவணங்களை எழுத AION-க்கு அனுமதி தரலாமா?";
+      case "messaging": return "உங்கள் தொடர்புகளுக்கு வாட்ஸ்அப் மெசேஜ் அனுப்ப AION-க்கு அனுமதி தரலாமா? (ஒவ்வொரு மெசேஜுக்கும் முன் கேட்கும்)";
       default: return `${m.scope} மீது ${m.capability.replace(/_/g, " ")} அனுமதி தேவை.`;
     }
   }
@@ -27,6 +28,7 @@ export function friendlyPermission(m: Missing): string {
     case "browser_access": return "Allow AION to use the internet (YouTube, websites, weather, Google)?";
     case "application_access": return `Allow AION to open the app "${m.scope}"?`;
     case "document_generation": return "Allow AION to write documents for you?";
+    case "messaging": return "Allow AION to send WhatsApp messages to your saved contacts? (It still asks before every message.)";
     default: return `AION needs ${m.capability.replace(/_/g, " ")} permission on ${m.scope}.`;
   }
 }

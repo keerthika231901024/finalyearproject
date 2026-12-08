@@ -15,6 +15,29 @@ export default function DeleteConfirmDialog({
 }: Props) {
   const fileName = itemPath.split("\\").pop() || itemPath.split("/").pop() || "item";
 
+  // A message to a real person: show who and the exact words; it cannot be undone.
+  const whatsapp = /^WhatsApp message to (.+?): “([\s\S]*)”$/.exec(itemPath);
+  if (whatsapp) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div className="w-96 max-w-[90vw] rounded-xl border border-line bg-panel p-6 shadow-xl">
+          <h2 className="text-base font-semibold text-white">Send this WhatsApp message?</h2>
+          <p className="mt-4 text-xs uppercase tracking-widest text-slate-400">To</p>
+          <p className="text-base text-slate-100">{whatsapp[1]}</p>
+          <p className="mt-3 text-xs uppercase tracking-widest text-slate-400">Message</p>
+          <p className="rounded-lg bg-panel2 p-3 text-base text-slate-100">{whatsapp[2]}</p>
+          <p className="mt-3 text-xs text-slate-400">A sent message can't be undone. You can also say “yes” or “no”.</p>
+          <div className="mt-5 flex justify-end gap-3">
+            <button className="rounded-lg border border-line px-4 py-2 text-sm text-slate-300 hover:bg-panel2" onClick={onCancel}
+              disabled={loading}>Cancel</button>
+            <button className="rounded-lg bg-neon px-4 py-2 text-sm font-semibold text-[#06202a] hover:brightness-110" onClick={onConfirm}
+              disabled={loading}>{loading ? "Sending…" : "Send"}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <div className="w-96 max-w-[90vw] rounded-xl border border-danger bg-panel shadow-xl">

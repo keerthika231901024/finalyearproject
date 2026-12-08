@@ -13,7 +13,10 @@ export async function runPlanFlow(plan: any, secure: SecureFlow): Promise<{ ok: 
   }
   const risky = plan.tasks.filter((t: any) => t.requires_confirmation);
   if (risky.length) {
-    const what = String(risky[0].parameters.path ?? risky[0].parameters.source ?? `${risky[0].action} (${risky.length} step(s))`);
+    const p = risky[0].parameters;
+    const what = risky[0].action === "send_whatsapp"
+      ? `WhatsApp message to ${p.contact}: “${p.message}”`
+      : String(p.path ?? p.source ?? `${risky[0].action} (${risky.length} step(s))`);
     if (!(await secure.confirm(what))) return { ok: false, message: "Cancelled. Nothing was changed." };
   }
   if (plan.missing_permissions?.length && !(await secure.grantAll(plan.missing_permissions, plan.tasks[0]?.action))) {

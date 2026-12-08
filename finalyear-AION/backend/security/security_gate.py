@@ -143,6 +143,11 @@ ACTION_SPECS: dict[str, ActionSpec] = {
     "google_search": ActionSpec({"query": TEXT}, ("query",), RiskLevel.LOW),
     "current_time": ActionSpec({}, (), RiskLevel.LOW),
     "calculate": ActionSpec({"expression": TEXT}, ("expression",), RiskLevel.LOW),
+    # MessagingAgent: a message to a real person cannot be taken back, so it is always confirmed.
+    "send_whatsapp": ActionSpec({"contact": TEXT, "message": TEXT, "send": ANY}, ("contact", "message"), RiskLevel.HIGH),
+    "save_contact": ActionSpec({"name": TEXT, "phone": TEXT}, ("name", "phone"), RiskLevel.LOW),
+    "list_contacts": ActionSpec({}, (), RiskLevel.LOW),
+    "remove_contact": ActionSpec({"name": TEXT}, ("name",), RiskLevel.LOW),
 }
 
 _MAX_TEXT = 100_000
@@ -400,7 +405,7 @@ class SecurityGate:
                     raise _Blocked(f"Parameter '{param}' must be an integer between 1 and 50")
 
         # Non-file capabilities with no scoped parameter (e.g. search_web).
-        if rule.capability in {"browser_access", "document_generation"} and not any(
+        if rule.capability in {"browser_access", "document_generation", "messaging"} and not any(
             cap == rule.capability for cap, _ in requirements
         ):
             requirements[(rule.capability, GLOBAL_SCOPE)] = None

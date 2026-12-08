@@ -24,6 +24,7 @@ KNOWN_CAPABILITIES = FILE_CAPABILITIES | {
     "application_access",
     "document_generation",
     "microphone_access",
+    "messaging",  # WhatsApp messages to saved contacts (each message is still confirmed)
 }
 
 # A grant of the key capability also satisfies the listed capabilities.

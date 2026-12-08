@@ -175,6 +175,19 @@ def translate_tamil(text: str) -> str | None:
     if re.search(r"(நினைவூட்டல்|ரிமைண்டர்)\S*\s*(காட்டு|காண்பி|சொல்லு|படி|என்ன)", t):
         return "show my reminders"
 
+    # ----------------------------------------------------------- WhatsApp
+    # "அம்மா நம்பர் 98765 43210 சேமி" = save Amma's number
+    m = re.fullmatch(r"(?P<who>\S+?)\s*(?:நம்பர்|எண்|போன் நம்பர்|மொபைல் நம்பர்)\S*\s*(?P<num>\+?[\d][\d\s-]{8,16}\d)\s*"
+                     r"(?:சேமி|சேவ்|சேர்|வை|ஆட்)\S*", t)
+    if m:
+        return f"save {m.group('who')} number as {m.group('num')}"
+    # "அம்மாவுக்கு ஹாய் அனுப்பு" / "அம்மாவுக்கு வாட்ஸ்அப்ல குட் மார்னிங் சொல்லு" = say hi to Amma
+    m = re.fullmatch(r"(?P<who>\S+?(?:வுக்கு|க்கு|உக்கு|கு))\s+(?:வாட்ஸ்அப்\S*|வாட்ஸப்\S*\s+)?\s*(?P<msg>.+?)\s*"
+                     r"(?:என்று|னு|ன்னு)?\s*(?:மெசேஜ்\s*)?(?:அனுப்பு|அனுப்புங்க|சொல்லு|சொல்லிடு|சொல்லுங்க|மெசேஜ்)\S*", t)
+    if m and m.group("who") not in {"எனக்கு", "நமக்கு", "உனக்கு"}:
+        who = re.sub(r"(வுக்கு|க்கு|உக்கு|கு)$", "", m.group("who"))
+        return f"send {m.group('msg').strip()} to {who} on whatsapp"
+
     # -------------------------------------------------------------- notes
     m = re.fullmatch(r"(?P<items>.+?)\s+(?P<l>\S+?)\s*(?:லிஸ்ட்|பட்டியல்)\S*\s*(?:சேர்|போடு|ஆட்|add)\S*", t)
     if m:
@@ -319,6 +332,8 @@ def tamil_reply(action: str | None, output: dict[str, Any] | None, ok: bool = Tr
             return "அந்த ஆப் இந்தக் கணினியில் கிடைக்கவில்லை."
         if action == "get_weather":
             return "அந்த ஊரின் வானிலை கிடைக்கவில்லை."
+        if action == "send_whatsapp":
+            return "அவருடைய நம்பர் என்னிடம் இல்லை. “அம்மா நம்பர் 98765 43210 சேமி” என்பது போல் சொல்லிச் சேமியுங்கள்."
         return "மன்னிக்கவும், அதைச் செய்ய முடியவில்லை."
     if action in {"play_music", "play_youtube"}:
         if o.get("source") == "youtube":
@@ -392,6 +407,17 @@ def tamil_reply(action: str | None, output: dict[str, Any] | None, ok: bool = Tr
                 f"CPU {round(cpu or 0)} சதவீதம், நினைவகம் {round(mem or 0)} சதவீதம் பயன்பாட்டில் உள்ளது.")
     if action == "undo":
         return "முந்தைய நிலைக்கு மாற்றப்பட்டது."
+    if action == "send_whatsapp":
+        if o.get("sent"):
+            return f"{o.get('contact', '')}-க்கு வாட்ஸ்அப்பில் அனுப்பப்பட்டது: {o.get('message_text', '')}"
+        return f"{o.get('contact', '')}-க்கான மெசேஜ் வாட்ஸ்அப்பில் தயார். அனுப்ப Enter அழுத்துங்கள்."
+    if action == "save_contact":
+        return f"{o.get('name', '')} நம்பர் சேமிக்கப்பட்டது."
+    if action == "list_contacts":
+        n = len(o.get("contacts") or [])
+        return f"{n} தொடர்புகள் சேமிக்கப்பட்டுள்ளன." if n else "தொடர்புகள் எதுவும் சேமிக்கப்படவில்லை."
+    if action == "remove_contact":
+        return "தொடர்பு நீக்கப்பட்டது."
     return None
 
 

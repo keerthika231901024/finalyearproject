@@ -22,6 +22,58 @@ def _one(goal: str, action: str, agent: str, parameters: dict, depends: list[str
                                                           parameters=parameters, depends_on=depends or [])])
 
 
+_NOT_A_PERSON = re.compile(r"^(me|myself|us|you|aion|desktop|documents?|downloads?|pictures|music|videos|"
+                           r"(the |my |a )?(folder|drive|recycle bin|trash|file|pdf|printer)\b.*)$", re.I)
+
+
+def _clean_who(who: str) -> str:
+    who = re.sub(r"\s+(?:on|in|via|through|using|by)\s+whatsapp$|\s*'s\s+whatsapp$|\s+whatsapp$", "", who.strip(), flags=re.I)
+    return re.sub(r"^(?:my|our)\s+", "", who, flags=re.I).strip(" ,.:")
+
+
+def _interpret_messaging(text: str, low: str) -> GoalInterpretation | None:
+    """'say hi to Amma', 'message Ravi saying I'll be late', 'save Amma's number as 98765 43210'."""
+    from backend.agents.messaging_agent import find_contact
+
+    number = re.search(r"(\+?\d[\d\s-]{8,16}\d)", text)
+    if number and re.search(r"\b(save|add|store|remember)\b.*\b(number|contact|phone|mobile)\b|"
+                            r"\b(number|phone|mobile)\s+(?:is|as)\b|^(?:save|add|new)\s+contact\b", low):
+        rest = (text[:number.start()] + " " + text[number.end():])
+        name = re.sub(r"\b(save|add|store|remember|new|contact|number|phone|mobile|whatsapp|is|as|for|the|my|"
+                      r"with|under|to|contacts)\b|[:=]", " ", rest, flags=re.I)
+        name = " ".join(name.split()).strip(" ,.'")
+        name = re.sub(r"\s*'s$", "", name)
+        if name:
+            return _one(f"Save {name}'s number", "save_contact", "MessagingAgent",
+                        {"name": name, "phone": number.group(1)})
+    if re.fullmatch(r"(?:show|list|open|see|what are)(?: me)?(?: all)?(?: my)? (?:contacts|contact list|whatsapp contacts|saved contacts)", low):
+        return _one("Show saved contacts", "list_contacts", "MessagingAgent", {})
+
+    whatsapp = "whatsapp" in low
+    who = msg = None
+    m = re.fullmatch(r"(?P<verb>say|send|wish|tell)\s+(?P<msg>.+?)\s+to\s+(?P<who>.+?)", text, re.I)
+    if m:
+        verb = m.group("verb").lower()
+        who, msg = _clean_who(m.group("who")), m.group("msg").strip(" \"'“”")
+        # "send report.pdf to Desktop" is a file move, not a message.
+        if re.search(r"\.\w{2,5}$", msg) or _NOT_A_PERSON.match(who) or (
+                verb == "send" and not whatsapp and find_contact(who) is None):
+            who = msg = None
+    if who is None:
+        m = re.fullmatch(r"(?:send\s+(?:a\s+)?(?:whatsapp\s+)?(?:message|msg|text)|message|text|whatsapp|ping)\s+"
+                         r"(?:to\s+)?(?P<who>.+?)\s*(?:\s(?:saying|that)\s|:|,)\s*(?P<msg>.+)", text, re.I)
+        if m:
+            who, msg = _clean_who(m.group("who")), m.group("msg").strip(" \"'“”")
+    if who is None:
+        m = re.fullmatch(r"tell\s+(?P<who>.+?)\s+(?:on whatsapp\s+)?that\s+(?P<msg>.+)", text, re.I)
+        if m:
+            who, msg = _clean_who(m.group("who")), m.group("msg").strip(" \"'“”")
+    if who and msg and not _NOT_A_PERSON.match(who):
+        return _one(f"Send \"{msg}\" to {who} on WhatsApp", "send_whatsapp", "MessagingAgent",
+                    {"contact": who, "message": msg})
+    return None
+
+
 def _num(word: str) -> float | None:
     words = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
              "eight": 8, "nine": 9, "ten": 10, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40,
@@ -192,6 +244,11 @@ def interpret_everyday(goal: str, now: datetime | None = None) -> GoalInterpreta
         return _one("Next song", "media_control", "MediaAgent", {"command": "next"})
     if re.fullmatch(r"(previous|last|go back|back)( song| track| one)?|play (the )?previous( song| track)?", low):
         return _one("Previous song", "media_control", "MediaAgent", {"command": "previous"})
+
+    # ------------------------------------------------------------ messaging
+    messaging = _interpret_messaging(text, low)
+    if messaging is not None:
+        return messaging
 
     # ---------------------------------------------------------------- music
     m = re.fullmatch(r"(?:play|put on|start|listen to)\s+(.+?)\s+(?:on|from|in)\s+youtube", low)

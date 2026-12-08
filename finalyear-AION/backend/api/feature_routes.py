@@ -45,6 +45,7 @@ TOOL_ACTIONS = {
     "set_volume", "set_brightness", "set_dark_mode", "open_settings_page", "take_screenshot",
     "set_reminder", "set_timer", "list_reminders", "cancel_reminder", "add_note", "show_notes", "remove_note",
     "get_weather", "open_website", "google_search", "current_time", "calculate",
+    "save_contact", "list_contacts", "remove_contact",
 }
 
 

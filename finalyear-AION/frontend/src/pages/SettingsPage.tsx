@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import ContactsCard from "../components/ContactsCard";
 import Icon from "../components/Icon";
 import { Button, Card, ErrorNote, Field, PageHeader, inputClass } from "../components/ui";
 import { speak, useVoice } from "../hooks/useVoice";
@@ -156,6 +157,8 @@ export default function SettingsPage() {
             </Field>
           </div>
         </Card>
+
+        <ContactsCard />
 
         <Card title="Profile">
           <Field label="Your name"><input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></Field>

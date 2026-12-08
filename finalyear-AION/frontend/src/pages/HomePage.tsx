@@ -50,13 +50,13 @@ const CONTROLS: { icon: string; key: string; goal: string }[] = [
 ];
 
 const EXAMPLES = [
-  "Play Ilaiyaraaja songs", "Open WhatsApp", "Set volume to 40", "Remind me in 10 minutes to drink water",
+  "Play Ilaiyaraaja songs", "Say hi to Amma on WhatsApp", "Open WhatsApp", "Set volume to 40", "Remind me in 10 minutes to drink water",
   "Weather in Chennai", "Tell me about my PC", "Add milk to my shopping list", "Search Google for train timings",
   "Go to settings",
 ];
 
 const EXAMPLES_TA = [
-  "இளையராஜா பாட்டு போடு", "வாட்ஸ்அப் திற", "சத்தம் 40 வை", "10 நிமிடம் கழித்து தண்ணீர் குடிக்க நினைவூட்டு",
+  "இளையராஜா பாட்டு போடு", "அம்மாவுக்கு ஹாய் அனுப்பு", "வாட்ஸ்அப் திற", "சத்தம் 40 வை", "10 நிமிடம் கழித்து தண்ணீர் குடிக்க நினைவூட்டு",
   "சென்னை வானிலை", "என் கணினி பற்றி சொல்லு", "பால் முட்டை ஷாப்பிங் லிஸ்ட்ல சேர்", "நேரம் என்ன", "செட்டிங்ஸ்க்கு போ",
 ];
 

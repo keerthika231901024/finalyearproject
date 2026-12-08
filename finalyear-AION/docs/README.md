@@ -216,6 +216,7 @@ Everything below works by voice or by typing, and every change can be undone.
 | PC Settings | "set volume to 40", "brightness down", "turn on dark mode", "open wifi settings", "take a screenshot" | The signed-in user's own settings only; no administrator rights; undo restores the previous value |
 | Reminders & Timers | "remind me at 5 pm to call mom", "set a 10 minute timer" | Windows notification plus an in-app pop-up that is read aloud |
 | Notes & Lists | "add milk and eggs to my shopping list", "show my notes" | Stored in the local database; removing a note can be undone |
+| WhatsApp messages | "say hi to Amma", "message Ravi saying I'll be late", "அம்மாவுக்கு ஹாய் அனுப்பு", "save Amma's number as 98765 43210" | Contacts are saved by the user in AION (Settings > WhatsApp contacts), on this PC only. Uses WhatsApp's click-to-chat link; AION presses Enter only when WhatsApp is the window in front. HIGH risk: the person and the exact words are confirmed before every message; a sent message cannot be undone |
 | Quick Answers | "weather in Chennai", "what time is it", "what is 15% of 2400", "search Google for ...", "tell me about my PC" | Weather from Open-Meteo; calculations with a restricted evaluator (no code execution) |
 
 ## Voice, Hands-free Mode and Tamil

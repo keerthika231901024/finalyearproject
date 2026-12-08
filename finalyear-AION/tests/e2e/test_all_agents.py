@@ -376,3 +376,31 @@ def test_tamil_replies_and_typed_tamil(client):
     # English users get the English message unchanged.
     assert client.post("/api/voice/reply", headers=AUTH, json={"action": "set_volume", "output": {"volume": 30},
                                                                "message": "Volume set to 30%."}).json()["text"] == "Volume set to 30%."
+
+
+def test_whatsapp_message_needs_permission_and_confirmation(client, fake_home, monkeypatch):
+    from backend.agents.messaging_agent import MessagingAgent
+
+    opened: list[str] = []
+    monkeypatch.setitem(services.agents.agents, "MessagingAgent",
+                        MessagingAgent(opener=opened.append, in_front=lambda: True, press_enter=lambda: None,
+                                       sleep=lambda s: None))
+    assert _run(client, "save amma's number as 98765 43210")[1]["results"][0]["status"] == "COMPLETED"
+
+    plan = _plan(client, "say hi to my amma")
+    task = plan["tasks"][0]
+    assert task["action"] == "send_whatsapp" and task["requires_confirmation"] is True
+    missing = [m for m in plan["missing_permissions"] if m["capability"] == "messaging"]
+    assert missing
+    r = client.post("/api/permissions/grant", headers=AUTH, json={
+        "capability": "messaging", "scopes": [missing[0]["scope"]], "persistent": False, "ttl_minutes": 10})
+    assert r.status_code == 200, r.text
+    # Without the user's confirmation nothing is opened or sent.
+    client.post("/api/workflow/approve", headers=AUTH, json={"workflow_id": plan["workflow_id"], "approved": True})
+    refused = client.post("/api/workflow/execute", headers=AUTH, json={
+        "workflow_id": plan["workflow_id"], "approved": True, "confirm_high_risk": False})
+    assert opened == []
+    assert refused.status_code != 200 or all(r["status"] != "COMPLETED" for r in refused.json()["results"])
+    _, result = _run(client, "say hi to my amma", confirm=True)
+    out = result["results"][0]["output"]
+    assert out["sent"] is True and opened and opened[-1].startswith("whatsapp://send?phone=919876543210")

@@ -61,12 +61,22 @@ export default function ResultView({ action, output }: { action?: string | null;
       </div>
     );
   }
+  if (a === "list_contacts") {
+    return (
+      <div className="text-sm text-slate-200">
+        <p>{output.message}</p>
+        <ul className="mt-1 text-[13px] text-slate-400">
+          {(output.contacts || []).map((c: any) => <li key={c.phone}>{c.name} · +{c.phone}</li>)}
+        </ul>
+      </div>
+    );
+  }
   if (a === "list_applications") {
     return <p className="text-[11px] text-slate-300">{output.message} {(output.apps || []).slice(0, 40).join(", ")}</p>;
   }
   if (["media_control", "open_application", "set_dark_mode", "open_settings_page", "take_screenshot", "set_reminder",
        "set_timer", "cancel_reminder", "add_note", "remove_note", "open_website", "google_search", "current_time",
-       "calculate"].includes(a)) {
+       "calculate", "send_whatsapp", "save_contact", "remove_contact"].includes(a)) {
     return <p className="text-sm text-slate-100">{output.message}</p>;
   }
 

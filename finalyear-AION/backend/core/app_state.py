@@ -82,6 +82,7 @@ def build_services() -> AIONServices:
     from backend.agents.reminder_agent import ReminderAgent, ReminderService
     from backend.agents.settings_agent import SettingsAgent
     from backend.agents.web_info_agent import WebInfoAgent
+    from backend.agents.messaging_agent import MessagingAgent
     from backend.services.notifier import WindowsNotifier
     from backend.services.voice import VoiceService
 
@@ -95,7 +96,8 @@ def build_services() -> AIONServices:
         recovery_agent=RecoveryAgent(recovery),
         research_report_agent=ResearchReportAgent(),
         extra_agents=[OrganizerAgent(), DuplicateAgent(), DocumentAgent(), SystemAgent(), SearchAgent(),
-                      MediaAgent(), SettingsAgent(), ReminderAgent(), NotesAgent(), WebInfoAgent()],
+                      MediaAgent(), SettingsAgent(), ReminderAgent(), NotesAgent(), WebInfoAgent(),
+                      MessagingAgent()],
     )
     journal = UndoJournal()
 

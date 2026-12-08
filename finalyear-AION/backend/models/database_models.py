@@ -220,3 +220,15 @@ class NoteRecord(Base):
     list_name: Mapped[str] = mapped_column(String(64), default="notes", index=True)
     text: Mapped[str] = mapped_column(Text)
     deleted: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+
+
+class ContactRecord(Base):
+    """A person the user can message by name ("say hi to Amma"): name -> phone number, stored on this PC."""
+
+    __tablename__ = "contacts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    key: Mapped[str] = mapped_column(String(64), unique=True, index=True)  # normalised name for lookup
+    name: Mapped[str] = mapped_column(String(64))
+    phone: Mapped[str] = mapped_column(String(20))  # digits with country code, no "+"
