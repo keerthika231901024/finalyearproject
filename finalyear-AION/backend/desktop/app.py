@@ -173,10 +173,14 @@ def tray(window, stop: threading.Event, on_quit=None) -> None:
         from PIL import Image, ImageDraw
     except ImportError:
         return
-    image = Image.new("RGB", (64, 64), color=(12, 14, 18))
-    draw = ImageDraw.Draw(image)
-    draw.ellipse((8, 8, 56, 56), fill=(77, 201, 255), outline=(180, 240, 255), width=2)
-    draw.ellipse((24, 24, 40, 40), fill=(12, 14, 18))
+    icon_file = Path(__file__).with_name("aion.ico")  # made by scripts/create_shortcut.py
+    if icon_file.exists():
+        image = Image.open(icon_file)
+    else:
+        image = Image.new("RGB", (64, 64), color=(12, 14, 18))
+        draw = ImageDraw.Draw(image)
+        draw.ellipse((8, 8, 56, 56), fill=(77, 201, 255), outline=(180, 240, 255), width=2)
+        draw.ellipse((24, 24, 40, 40), fill=(12, 14, 18))
 
     def quit_app(icon, _item):
         icon.stop()
@@ -191,7 +195,17 @@ def tray(window, stop: threading.Event, on_quit=None) -> None:
     icon.run()
 
 
+def _log_when_windowless() -> None:
+    """Started from the desktop icon (pythonw.exe) there is no console: write messages to a log file."""
+    if sys.stdout is None or sys.stderr is None:
+        log = open(ROOT / "database" / "desktop.log", "a", encoding="utf-8", buffering=1)  # noqa: SIM115
+        sys.stdout = sys.stdout or log
+        sys.stderr = sys.stderr or log
+        print(f"--- AION started {time.strftime('%Y-%m-%d %H:%M:%S')}")
+
+
 def main() -> None:
+    _log_when_windowless()
     # Only one AION window: a second launch brings the open one to the front.
     if Window.focus():
         print("AION is already open.")

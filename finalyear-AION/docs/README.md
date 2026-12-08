@@ -166,6 +166,10 @@ npm run dev
 From the project folder: `run_desktop.bat` (builds the frontend if needed, starts the backend,
 opens AION in its own window with a tray icon; Ctrl+Shift+Space brings it to the front).
 
+Desktop icon: double-click `create_shortcut.bat` once. It puts an **AION** icon on the Desktop and in the
+Start menu (search "AION"), which opens the app without a console window. Messages go to
+`database/desktop.log`.
+
 ## Testing
 From repository root:
 
