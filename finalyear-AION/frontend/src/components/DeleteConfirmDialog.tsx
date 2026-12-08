@@ -30,7 +30,7 @@ export default function DeleteConfirmDialog({
           <div className="mt-5 flex justify-end gap-3">
             <button className="rounded-lg border border-line px-4 py-2 text-sm text-slate-300 hover:bg-panel2" onClick={onCancel}
               disabled={loading}>Cancel</button>
-            <button className="rounded-lg bg-neon px-4 py-2 text-sm font-semibold text-[#06202a] hover:brightness-110" onClick={onConfirm}
+            <button className="rounded-lg bg-neon px-4 py-2 text-sm font-semibold text-[#ffffff] hover:brightness-110" onClick={onConfirm}
               disabled={loading}>{loading ? "Sending…" : "Send"}</button>
           </div>
         </div>
@@ -42,7 +42,7 @@ export default function DeleteConfirmDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <div className="w-96 max-w-[90vw] rounded-xl border border-danger bg-panel shadow-xl">
         {/* Header */}
-        <div className="border-b border-danger bg-gradient-to-r from-[#3d2621] via-[#5c3636] to-[#2d1818] px-6 py-4 rounded-t-xl">
+        <div className="border-b border-danger bg-gradient-to-r from-[#fef2f2] via-[#fee2e2] to-[#fef2f2] px-6 py-4 rounded-t-xl">
           <h2 className="text-sm font-semibold text-danger uppercase tracking-wider">Confirm High-Risk Action</h2>
         </div>
 
@@ -81,7 +81,7 @@ export default function DeleteConfirmDialog({
             Cancel
           </button>
           <button
-            className="px-4 py-2 rounded-lg bg-danger text-white text-xs font-semibold hover:bg-danger/90 disabled:opacity-60"
+            className="px-4 py-2 rounded-lg bg-danger text-[#ffffff] text-xs font-semibold hover:bg-danger/90 disabled:opacity-60"
             onClick={onConfirm}
             disabled={loading}
           >

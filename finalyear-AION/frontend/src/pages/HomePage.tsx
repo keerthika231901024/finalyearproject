@@ -12,52 +12,42 @@ import { useVoiceCommander } from "../voice/VoiceCommander";
 const T: Record<string, Record<string, string>> = {
   en: {
     hello: "What would you like to do?", sub: "Speak or type a request. AION does the rest.",
-    speak: "Press to speak", listening: "Listening…", handsFree: "Hands-free is on. Say “AION”, then your request.",
-    controls: "Quick controls", try: "Try saying", undo: "Undo", working: "Working on it…",
+    speak: "Tap to talk", listening: "Listening…", handsFree: "Hands-free is on. Say “AION”, then your request.",
+    try: "Try saying", undo: "Undo", working: "Working on it…",
     typeHint: "Type a request, e.g. “play Ilaiyaraaja songs”", go: "Go",
-    playpause: "Play / Pause", prev: "Previous", next: "Next", voldown: "Volume −", volup: "Volume +", mute: "Mute",
-    dimmer: "Dimmer", brighter: "Brighter", dark: "Dark mode", shot: "Screenshot",
   },
   ta: {
     hello: "என்ன செய்ய வேண்டும்?", sub: "பேசுங்கள் அல்லது எழுதுங்கள். மீதியை AION செய்யும்.",
-    speak: "அழுத்திப் பேசுங்கள்", listening: "கேட்கிறேன்…", handsFree: "கை இல்லா முறை இயக்கத்தில். “ஐயன்” என்று சொல்லிவிட்டு கேளுங்கள்.",
-    controls: "விரைவு கட்டுப்பாடுகள்", try: "இப்படிச் சொல்லுங்கள்", undo: "செயல்தவிர்", working: "செய்கிறேன்…",
+    speak: "தட்டிப் பேசுங்கள்", listening: "கேட்கிறேன்…", handsFree: "கை இல்லா முறை இயக்கத்தில். “ஐயன்” என்று சொல்லிவிட்டு கேளுங்கள்.",
+    try: "இப்படிச் சொல்லுங்கள்", undo: "செயல்தவிர்", working: "செய்கிறேன்…",
     typeHint: "இங்கே எழுதுங்கள், உ.தா. “play music”", go: "செல்",
-    playpause: "இயக்கு / நிறுத்து", prev: "முந்தையது", next: "அடுத்தது", voldown: "சத்தம் −", volup: "சத்தம் +", mute: "ஒலி அணை",
-    dimmer: "வெளிச்சம் −", brighter: "வெளிச்சம் +", dark: "இருண்ட முறை", shot: "ஸ்கிரீன்ஷாட்",
   },
   hi: {
     hello: "आप क्या करना चाहेंगे?", sub: "बोलिए या लिखिए। बाकी AION करेगा।",
     speak: "दबाकर बोलिए", listening: "सुन रहा हूँ…", handsFree: "हैंड्स-फ़्री चालू है। “AION” बोलकर अपनी बात कहिए।",
-    controls: "झटपट नियंत्रण", try: "ऐसे बोलिए", undo: "पूर्ववत", working: "कर रहा हूँ…",
+    try: "ऐसे बोलिए", undo: "पूर्ववत", working: "कर रहा हूँ…",
     typeHint: "यहाँ लिखिए, जैसे “play music”", go: "चलो",
-    playpause: "चलाओ / रोको", prev: "पिछला", next: "अगला", voldown: "आवाज़ −", volup: "आवाज़ +", mute: "म्यूट",
-    dimmer: "रोशनी −", brighter: "रोशनी +", dark: "डार्क मोड", shot: "स्क्रीनशॉट",
   },
 };
 
-const CONTROLS: { icon: string; key: string; goal: string }[] = [
-  { icon: "playpause", key: "playpause", goal: "pause" },
-  { icon: "prev", key: "prev", goal: "previous song" },
-  { icon: "next", key: "next", goal: "next song" },
-  { icon: "voldown", key: "voldown", goal: "volume down" },
-  { icon: "volup", key: "volup", goal: "volume up" },
-  { icon: "mute", key: "mute", goal: "mute" },
-  { icon: "sundim", key: "dimmer", goal: "brightness down" },
-  { icon: "sun", key: "brighter", goal: "brightness up" },
-  { icon: "moon", key: "dark", goal: "turn on dark mode" },
-  { icon: "camera", key: "shot", goal: "take a screenshot" },
-];
-
-const EXAMPLES = [
-  "Play Ilaiyaraaja songs", "Say hi to Amma on WhatsApp", "Open WhatsApp", "Set volume to 40", "Remind me in 10 minutes to drink water",
-  "Weather in Chennai", "Tell me about my PC", "Add milk to my shopping list", "Search Google for train timings",
-  "Go to settings",
-];
-
-const EXAMPLES_TA = [
-  "இளையராஜா பாட்டு போடு", "அம்மாவுக்கு ஹாய் அனுப்பு", "வாட்ஸ்அப் திற", "சத்தம் 40 வை", "10 நிமிடம் கழித்து தண்ணீர் குடிக்க நினைவூட்டு",
-  "சென்னை வானிலை", "என் கணினி பற்றி சொல்லு", "பால் முட்டை ஷாப்பிங் லிஸ்ட்ல சேர்", "நேரம் என்ன", "செட்டிங்ஸ்க்கு போ",
+/** Example requests, grouped so people can see what AION can do. Tapping one runs it. */
+const GROUPS: { icon: string; tint: string; title: Record<string, string>; en: string[]; ta: string[] }[] = [
+  { icon: "speaker", tint: "bg-[#ffedd5] text-[#c2410c]",
+    title: { en: "Music & videos", ta: "இசை & வீடியோ", hi: "संगीत और वीडियो" },
+    en: ["Play Ilaiyaraaja songs", "Set volume to 40", "Next song"],
+    ta: ["இளையராஜா பாட்டு போடு", "சத்தம் 40 வை", "அடுத்த பாட்டு"] },
+  { icon: "chat", tint: "bg-[#dcfce7] text-[#15803d]",
+    title: { en: "Messages", ta: "செய்திகள்", hi: "संदेश" },
+    en: ["Say hi to Amma on WhatsApp", "Open WhatsApp"],
+    ta: ["அம்மாவுக்கு ஹாய் அனுப்பு", "வாட்ஸ்அப் திற"] },
+  { icon: "bell", tint: "bg-[#fef3c7] text-[#b45309]",
+    title: { en: "Reminders & lists", ta: "நினைவூட்டல் & பட்டியல்", hi: "रिमाइंडर और सूची" },
+    en: ["Remind me in 10 minutes to drink water", "Add milk to my shopping list"],
+    ta: ["10 நிமிடம் கழித்து தண்ணீர் குடிக்க நினைவூட்டு", "பால் முட்டை ஷாப்பிங் லிஸ்ட்ல சேர்"] },
+  { icon: "pc", tint: "bg-[#e0f2fe] text-[#0369a1]",
+    title: { en: "PC & everyday", ta: "கணினி & தினசரி", hi: "पीसी और रोज़मर्रा" },
+    en: ["Tell me about my PC", "Weather in Chennai", "Take a screenshot"],
+    ta: ["என் கணினி பற்றி சொல்லு", "சென்னை வானிலை", "நேரம் என்ன"] },
 ];
 
 type Outcome = { goal: string; ok: boolean; message: string; said?: string; output?: any; action?: string; undoId?: string | null };
@@ -136,35 +126,47 @@ export default function HomePage() {
 
   const status = voice.handsFree ? t.handsFree : voice.listening ? t.listening : voice.heard ? `“${voice.heard}”` : t.speak;
 
+  const talking = voice.listening && !voice.handsFree;
+
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-white/5 bg-white/[0.03] px-6 py-10 text-center">
-        <h1 className="text-[26px] font-semibold tracking-tight text-white">{t.hello}</h1>
-        <p className="mt-1 text-sm text-slate-400">{t.sub}</p>
+      <section className="rounded-3xl border border-line bg-[#ffffff] px-6 py-10 text-center shadow-soft">
+        <h1 className="text-[28px] font-bold tracking-tight text-slate-100">{t.hello}</h1>
+        <p className="mt-1.5 text-[15px] text-slate-400">{t.sub}</p>
 
-        <button onClick={voice.listenOnce} aria-label={voice.listening && !voice.handsFree ? "Stop listening" : t.speak}
-          className={`relative mx-auto mt-7 flex h-20 w-20 items-center justify-center rounded-full transition ${
-            voice.listening ? "bg-neon text-[#06202a] shadow-[0_0_0_10px_rgba(34,211,238,0.12)]"
-              : "bg-neon/10 text-neon ring-1 ring-neon/40 hover:bg-neon/20"}`}>
-          {voice.listening && <span className="absolute inset-0 animate-ping rounded-full bg-neon/20" />}
-          <Icon name={voice.listening && !voice.handsFree ? "stop" : "mic"} size={30} />
+        <button onClick={voice.listenOnce} aria-label={talking ? "Stop listening" : t.speak}
+          className={`mx-auto mt-7 inline-flex items-center gap-3 rounded-full px-7 py-4 text-[17px] font-semibold text-[#ffffff] shadow-float transition active:scale-[0.98] ${
+            talking ? "bg-[#c2410c]" : "bg-gradient-to-br from-[#fb923c] to-[#ea580c] hover:brightness-105"}`}>
+          {voice.listening ? (
+            <span className="flex h-6 items-end gap-[3px]" aria-hidden>
+              {[0, 1, 2, 3].map((i) => (
+                <span key={i} className="w-[4px] animate-bounce rounded-full bg-[#ffffff]"
+                  style={{ height: `${[12, 20, 16, 10][i]}px`, animationDelay: `${i * 120}ms` }} />
+              ))}
+            </span>
+          ) : (
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ffffff]/25">
+              <Icon name="mic" size={18} className="text-[#ffffff]" />
+            </span>
+          )}
+          {talking ? t.listening : t.speak}
         </button>
-        <p className="mt-3 min-h-[20px] text-sm text-slate-300">{status}</p>
+        <p className="mt-3 min-h-[20px] text-sm text-slate-300">{status === t.speak ? "" : status}</p>
         {voice.error && <p className="mt-1 text-sm text-warn">{voice.error}</p>}
 
-        <form className="mx-auto mt-6 flex max-w-xl items-center gap-2 rounded-xl border border-white/10 bg-[#0b131c] p-1.5 focus-within:border-neon/60"
+        <form className="mx-auto mt-5 flex max-w-xl items-center gap-2 rounded-2xl border border-line bg-[#fffbf5] p-1.5 transition focus-within:border-neon/60 focus-within:bg-[#ffffff]"
           onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { voice.submit(typed); setTyped(""); } }}>
           <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.typeHint} aria-label="Request"
             className="min-w-0 flex-1 bg-transparent px-3 py-2 text-[15px] text-slate-100 outline-none placeholder:text-slate-500" />
           <button type="submit" disabled={!typed.trim()} aria-label={t.go}
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-neon text-[#06202a] transition hover:brightness-110 disabled:opacity-30">
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-neon text-[#ffffff] transition hover:brightness-110 disabled:opacity-30">
             <Icon name="arrow" size={18} />
           </button>
         </form>
       </section>
 
       {(busy || outcome) && (
-        <section aria-live="polite" className={`rounded-2xl border p-5 ${outcome && !outcome.ok ? "border-warn/40 bg-warn/[0.04]" : "border-white/5 bg-white/[0.03]"}`}>
+        <section aria-live="polite" className={`rounded-2xl border p-5 shadow-soft ${outcome && !outcome.ok ? "border-warn/40 bg-[#fffbeb]" : "border-line bg-[#ffffff]"}`}>
           {busy && <p className="text-sm text-slate-300">{t.working}</p>}
           {outcome && (
             <div className="space-y-3">
@@ -173,12 +175,12 @@ export default function HomePage() {
                 “{outcome.goal}”
               </div>
               {outcome.said && outcome.said !== outcome.message && (
-                <p className="text-[15px] text-white">{outcome.said}</p>
+                <p className="text-[15px] text-slate-100">{outcome.said}</p>
               )}
               {outcome.output && outcome.ok ? <ResultView action={outcome.action} output={outcome.output} />
                 : <p className="text-[15px] text-slate-100">{outcome.message}</p>}
               {outcome.undoId && (
-                <button onClick={undo} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-slate-300 hover:border-neon hover:text-neon">
+                <button onClick={undo} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm text-slate-300 hover:border-neon hover:text-neon">
                   <Icon name="undo" size={15} />{t.undo}
                 </button>
               )}
@@ -187,29 +189,24 @@ export default function HomePage() {
         </section>
       )}
 
-      <section className="rounded-2xl border border-white/5 bg-white/[0.03] p-5">
-        <h2 className="mb-4 text-xs font-medium uppercase tracking-[0.14em] text-slate-500">{t.controls}</h2>
-        <div className="grid grid-cols-5 gap-2 lg:grid-cols-10">
-          {CONTROLS.map((c) => (
-            <button key={c.key} onClick={() => void run(c.goal)} disabled={busy} title={t[c.key]} aria-label={t[c.key]}
-              className="group flex flex-col items-center gap-2 rounded-xl px-1 py-3 text-slate-400 transition hover:bg-white/[0.05] hover:text-white disabled:opacity-40">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 group-hover:border-neon/60 group-hover:text-neon">
-                <Icon name={c.icon} size={18} />
-              </span>
-              <span className="text-[11px] leading-tight">{t[c.key]}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-white/5 bg-white/[0.03] p-5">
-        <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-slate-500">{t.try}</h2>
-        <div className="flex flex-wrap gap-2">
-          {(lang === "ta" ? EXAMPLES_TA : EXAMPLES).map((e) => (
-            <button key={e} onClick={() => voice.submit(e)} disabled={busy}
-              className="rounded-full border border-white/10 px-3.5 py-1.5 text-[13px] text-slate-300 transition hover:border-neon/60 hover:text-white disabled:opacity-40">
-              “{e}”
-            </button>
+      <section>
+        <h2 className="mb-3 px-1 text-sm font-semibold text-slate-300">{t.try}</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {GROUPS.map((g) => (
+            <div key={g.icon} className="rounded-2xl border border-line bg-[#ffffff] p-4 shadow-soft">
+              <div className="mb-3 flex items-center gap-2.5">
+                <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${g.tint}`}><Icon name={g.icon} size={18} /></span>
+                <p className="text-[15px] font-semibold text-slate-100">{g.title[lang] || g.title.en}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(lang === "ta" ? g.ta : g.en).map((e) => (
+                  <button key={e} onClick={() => voice.submit(e)} disabled={busy}
+                    className="rounded-full bg-[#fff7ed] px-3 py-1.5 text-[13px] text-slate-200 transition hover:bg-[#ffedd5] hover:text-[#9a3412] disabled:opacity-40">
+                    “{e}”
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </section>

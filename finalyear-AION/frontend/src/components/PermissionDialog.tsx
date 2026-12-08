@@ -37,7 +37,7 @@ export default function PermissionDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <div className="w-96 max-w-[90vw] rounded-xl border border-line bg-panel shadow-xl">
         {/* Header */}
-        <div className="border-b border-line bg-gradient-to-r from-[#1e2d3f] via-[#163949] to-[#0c2231] px-6 py-4 rounded-t-xl">
+        <div className="border-b border-line bg-gradient-to-r from-[#fff7ed] via-[#ffedd5] to-[#fff7ed] px-6 py-4 rounded-t-xl">
           <h2 className="text-sm font-semibold text-neon uppercase tracking-wider">Permission Required</h2>
         </div>
 
@@ -85,7 +85,7 @@ export default function PermissionDialog({
               disabled={loading}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-[#ffffff] shadow transition-transform ${
                   permanent ? "translate-x-6" : "translate-x-1"
                 }`}
               />

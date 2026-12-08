@@ -1,12 +1,12 @@
 import { useState } from "react";
 
-/* Palette validated with the dataviz validator against the panel surface (#131b25, dark):
+/* Palette validated with the dataviz validator against the white panel surface (#ffffff, light):
    completed = blue #338ced, failed = critical #dc3c3d (CVD ΔE 26.8, all checks pass).
-   Inks: primary #efefef, secondary #9c9c9c, grid #303030, baseline #474747. */
+   Inks: secondary #57534e, grid #efe3d3, baseline #a8a29e. */
 export const SERIES = { completed: "#338ced", failed: "#dc3c3d" };
-const INK2 = "#9c9c9c";
-const GRID = "#303030";
-const BASE = "#474747";
+const INK2 = "#57534e";
+const GRID = "#efe3d3";
+const BASE = "#a8a29e";
 
 type DayRow = { date: string; completed: number; failed: number };
 
@@ -67,7 +67,7 @@ export function RunsPerDayChart({ rows }: { rows: DayRow[] }) {
             })}
           </svg>
           {hover !== null && rows[hover] && (
-            <div className="pointer-events-none absolute top-0 rounded-md border border-line bg-[#0b0f14] px-2 py-1 text-[11px] text-slate-200 shadow"
+            <div className="pointer-events-none absolute top-0 rounded-md border border-line bg-[#ffffff] px-2 py-1 text-[11px] text-slate-200 shadow"
               style={{ left: `${Math.min(80, (hover / rows.length) * 100)}%` }}>
               <p className="font-semibold">{rows[hover].date}</p>
               <p>Completed: {rows[hover].completed}</p>
@@ -99,7 +99,7 @@ export function HBarList({ rows, format = (v: number) => `${Math.round(v * 100)}
             <span>{r.label}</span>
             <span className="text-slate-100">{r.value == null ? "-" : format(r.value)}</span>
           </div>
-          <div className="h-2 rounded bg-[#303030]">
+          <div className="h-2 rounded bg-[#efe3d3]">
             <div className="h-2 rounded" style={{ width: `${Math.max(0, Math.min(1, (r.value ?? 0) / max)) * 100}%`, background: SERIES.completed }} />
           </div>
         </li>
@@ -117,7 +117,7 @@ export function Meter({ label, value, warnAt = 85 }: { label: string; value: num
         <span>{label}</span>
         <span className="text-slate-100">{value.toFixed(0)}%{high ? " ▲ high" : ""}</span>
       </div>
-      <div className="h-2 rounded bg-[#303030]">
+      <div className="h-2 rounded bg-[#efe3d3]">
         <div className="h-2 rounded" style={{ width: `${Math.min(100, value)}%`, background: high ? SERIES.failed : SERIES.completed }} />
       </div>
     </div>

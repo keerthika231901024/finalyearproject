@@ -1,11 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  font-family: "Space Grotesk", sans-serif;
+  /* Windows' own friendly font: works offline, nothing is downloaded. */
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
 
 * {
@@ -15,9 +14,13 @@
 html,
 body {
   margin: 0;
-  background: #0b1118;
-  color: #e2e8f0;
+  background: #fffbf5;
+  color: #1c1917;
 }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Friendly two-tone icons: soft filled shapes with a rounded outline. */
+/* Two-tone icons: closed shapes get a soft fill of the icon colour. */
+.duo rect, .duo circle, .duo ellipse, .duo .f { fill: currentColor; fill-opacity: 0.18; }

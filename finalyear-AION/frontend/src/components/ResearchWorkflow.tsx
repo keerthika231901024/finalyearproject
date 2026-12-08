@@ -446,7 +446,7 @@ export default function ResearchWorkflow({
         {error && <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">{error}</p>}
 
         {activity.length > 0 && (
-          <div className="max-h-24 space-y-1 overflow-auto rounded-xl border border-line bg-[#0d1117] p-2 text-[11px] text-slate-400">
+          <div className="max-h-24 space-y-1 overflow-auto rounded-xl border border-line bg-[#fff7ed] p-2 text-[11px] text-slate-400">
             {activity.map((entry, index) => <p key={`${index}-${entry}`}>{entry}</p>)}
           </div>
         )}

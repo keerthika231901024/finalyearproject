@@ -17,26 +17,40 @@ ICON = ROOT / "backend" / "desktop" / "aion.ico"
 
 
 def make_icon(path: Path = ICON) -> Path:
-    """The AION logo (cyan "A" on a dark rounded square), as a multi-size .ico."""
-    from PIL import Image, ImageDraw, ImageFont
+    """The AION logo (white speech bubble on a warm orange tile), as a multi-size .ico.
 
-    size = 256
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    Matches frontend/src/components/Logo.tsx. Drawn at 16x on a 64-unit grid, then scaled down smoothly.
+    """
+    from PIL import Image, ImageDraw
+
+    k = 16
+    big = 64 * k
+    u = lambda *v: tuple(x * k for x in v)  # noqa: E731
+    # Orange diagonal gradient (#fb923c -> #ea580c), clipped to a rounded square.
+    grad = Image.new("RGBA", (big, big))
+    top, bottom = (251, 146, 60), (234, 88, 12)
+    gd = ImageDraw.Draw(grad)
+    for i in range(2 * big):
+        t = i / (2 * big - 1)
+        colour = tuple(round(top[c] + (bottom[c] - top[c]) * t) for c in range(3)) + (255,)
+        gd.line([(i, 0), (0, i)], fill=colour, width=2)
+    mask = Image.new("L", (big, big), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(u(2, 2, 62, 62), radius=18 * k, fill=255)
+    img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    img.paste(grad, (0, 0), mask)
+
     draw = ImageDraw.Draw(img)
-    draw.rounded_rectangle((8, 8, size - 8, size - 8), radius=56, fill=(11, 24, 36, 255),
-                           outline=(34, 211, 238, 255), width=10)
-    try:
-        font = ImageFont.truetype("segoeuib.ttf", 170)
-    except OSError:
-        try:
-            font = ImageFont.truetype("arialbd.ttf", 170)
-        except OSError:
-            font = ImageFont.load_default()
-    box = draw.textbbox((0, 0), "A", font=font)
-    w, h = box[2] - box[0], box[3] - box[1]
-    draw.text(((size - w) / 2 - box[0], (size - h) / 2 - box[1] - 4), "A", font=font, fill=(34, 211, 238, 255))
+    white = (255, 255, 255, 255)
+    draw.rounded_rectangle(u(16, 13, 50, 41), radius=9 * k, fill=white)   # bubble
+    draw.polygon([u(22, 36), u(30, 40), u(22, 48)], fill=white)            # tail
+    for cx in (27, 39):                                                     # friendly eyes
+        draw.ellipse(u(cx - 3, 24, cx + 3, 30), fill=(234, 88, 12, 255))
+    spark = [(50, 43), (51.8, 47.2), (56, 49), (51.8, 50.8), (50, 55), (48.2, 50.8), (44, 49), (48.2, 47.2)]
+    draw.polygon([u(x, y) for x, y in spark], fill=(255, 247, 237, 255))
+
     path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(path, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    img.resize((256, 256), Image.LANCZOS).save(
+        path, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     return path
 
 
