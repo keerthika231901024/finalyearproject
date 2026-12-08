@@ -78,6 +78,9 @@ class PermissionRecord(Base):
     scope: Mapped[str] = mapped_column(String(255))
     granted: Mapped[bool] = mapped_column(Boolean, default=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    # Added by migration 1. NULL expires_at means the grant does not expire.
+    persistent: Mapped[bool] = mapped_column(Boolean, default=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
 class UserPreferenceRecord(Base):
@@ -87,3 +90,133 @@ class UserPreferenceRecord(Base):
     key: Mapped[str] = mapped_column(String(128), unique=True)
     value: Mapped[str] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class SecurityAuditEventRecord(Base):
+    """Append-only record of every security decision (allowed, denied, blocked)."""
+
+    __tablename__ = "security_audit_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    event_type: Mapped[str] = mapped_column(String(64), index=True)
+    source: Mapped[str] = mapped_column(String(32), default="workflow")
+    workflow_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    action: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    capability: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    scope: Mapped[str | None] = mapped_column(Text, nullable=True)
+    risk_level: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    decision: Mapped[str] = mapped_column(String(32), index=True)
+    reason: Mapped[str] = mapped_column(Text, default="")
+
+
+class UndoJournalRecord(Base):
+    """One reversible change made by a workflow task, with the steps that reverse it."""
+
+    __tablename__ = "undo_journal"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    workflow_id: Mapped[str] = mapped_column(String(64), index=True)
+    workflow_name: Mapped[str] = mapped_column(String(255), default="")
+    task_id: Mapped[str] = mapped_column(String(128), default="")
+    action: Mapped[str] = mapped_column(String(64))
+    description: Mapped[str] = mapped_column(Text, default="")
+    # JSON list of {"action", "parameters", "description", "guard"} steps.
+    inverse: Mapped[str] = mapped_column(Text, default="[]")
+    reversible: Mapped[bool] = mapped_column(Boolean, default=True)
+    status: Mapped[str] = mapped_column(String(32), default="APPLIED")  # APPLIED/UNDONE/PARTIAL/FAILED
+    undone_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    undo_result: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class WorkflowRunRecord(Base):
+    """One execution of a whole workflow (the unit the learning engine counts)."""
+
+    __tablename__ = "workflow_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    workflow_db_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    workflow_id: Mapped[str] = mapped_column(String(64), index=True)
+    goal: Mapped[str] = mapped_column(Text, default="")
+    signature: Mapped[str] = mapped_column(String(64), index=True)
+    template: Mapped[str] = mapped_column(Text, default="[]")  # JSON task list
+    source: Mapped[str] = mapped_column(String(32), default="assistant")
+    status: Mapped[str] = mapped_column(String(32), default="COMPLETED")
+    task_count: Mapped[int] = mapped_column(Integer, default=0)
+    succeeded: Mapped[int] = mapped_column(Integer, default=0)
+    duration: Mapped[float] = mapped_column(Float, default=0.0)
+
+
+class LearnedWorkflowRecord(Base):
+    """A workflow pattern the user chose to keep as a reusable shortcut."""
+
+    __tablename__ = "learned_workflows"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    signature: Mapped[str] = mapped_column(String(64), index=True)
+    name: Mapped[str] = mapped_column(String(255))
+    goal: Mapped[str] = mapped_column(Text, default="")
+    tasks: Mapped[str] = mapped_column(Text, default="[]")
+    run_count: Mapped[int] = mapped_column(Integer, default=0)
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class ScheduleRecord(Base):
+    """A learned workflow that AION runs on a timetable (never HIGH-risk tasks)."""
+
+    __tablename__ = "schedules"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    learned_id: Mapped[int] = mapped_column(Integer, index=True)
+    name: Mapped[str] = mapped_column(String(255))
+    interval_minutes: Mapped[int] = mapped_column(Integer, default=1440)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    next_run_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_status: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class ConversationTurnRecord(Base):
+    """What the user asked and which files/folders the result involved (context memory)."""
+
+    __tablename__ = "conversation_turns"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    goal: Mapped[str] = mapped_column(Text)
+    workflow_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    files: Mapped[str] = mapped_column(Text, default="[]")
+    folders: Mapped[str] = mapped_column(Text, default="[]")
+
+
+class ReminderRecord(Base):
+    """A reminder or timer. Fired once as a Windows notification and in the app."""
+
+    __tablename__ = "reminders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    message: Mapped[str] = mapped_column(String(500))
+    kind: Mapped[str] = mapped_column(String(16), default="reminder")  # reminder | timer
+    due_at: Mapped[datetime] = mapped_column(DateTime, index=True)  # local time
+    status: Mapped[str] = mapped_column(String(16), default="PENDING", index=True)  # PENDING|DONE|CANCELLED
+    fired_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class NoteRecord(Base):
+    """A quick note or a list item ("shopping" list, "todo" list...)."""
+
+    __tablename__ = "notes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    list_name: Mapped[str] = mapped_column(String(64), default="notes", index=True)
+    text: Mapped[str] = mapped_column(Text)
+    deleted: Mapped[bool] = mapped_column(Boolean, default=False, index=True)

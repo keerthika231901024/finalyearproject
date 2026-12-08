@@ -16,6 +16,9 @@ class GoalAgent(BaseAgent):
         interpretation = self.interpreter.interpret(goal)
         return interpretation.model_dump()
 
+    def understand_research_goal(self, goal: str) -> dict[str, str]:
+        return self.interpreter.interpret_research_goal(goal)
+
     def execute(self, action: str, parameters: dict[str, Any]) -> dict[str, Any]:
         if action != "interpret_goal":
             raise ValueError(f"Unsupported action: {action}")

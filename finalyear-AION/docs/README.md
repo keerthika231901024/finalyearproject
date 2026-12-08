@@ -71,6 +71,7 @@ AION uses a backend orchestration engine and a lightweight frontend assistant:
 - OpenAI API abstraction layer
 - Playwright
 - pathlib, shutil, psutil
+- ReportLab for research PDFs; pypdf for PDF file operations
 - pywin32 and pystray for desktop integration
 - React + Vite + TypeScript + Tailwind CSS
 - pytest
@@ -123,7 +124,10 @@ From repository root:
 
 PowerShell:
 
-python -m pip install -r backend/requirements.txt
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+```
 
 ### 3) Environment setup
 Copy .env.example to .env and set values:
@@ -132,6 +136,7 @@ Copy .env.example to .env and set values:
 - AION_HOST
 - AION_PORT
 - AION_FRONTEND_URL
+- AION_RESEARCH_ENABLED (optional; set to `false` to disable Research & PDF)
 
 ### 4) Frontend setup
 From frontend folder:
@@ -141,31 +146,95 @@ npm install
 ### 5) Playwright setup
 From repository root:
 
-python -m playwright install chromium
+.\.venv\Scripts\python.exe -m playwright install chromium
 
 ## Running AION
 
 ### Start backend
 From repository root:
 
-python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
 
 ### Start frontend
 From frontend folder:
 
 npm run dev
 
-### Start tray icon
-From repository root (after backend + frontend are running):
-
-python -m backend.desktop.tray_app
+### Start the desktop app
+From the project folder: `run_desktop.bat` (builds the frontend if needed, starts the backend,
+opens AION in its own window with a tray icon; Ctrl+Shift+Space brings it to the front).
 
 ## Testing
 From repository root:
 
-python -m pytest -q tests/unit
+python -m pytest -q tests
+
+(unit, security and end-to-end tests: 216 at the time of writing; they use a temporary database and a
+temporary home folder, and the Windows controls are replaced by stand-ins, so nothing on the PC changes.)
+
+Benchmark for the paper: `python -m backend.evaluation.benchmark`
 
 Manual live-API workflows are in `tests/manual/`. They are not collected by pytest because they can create, move, or delete files when run against a live backend.
+
+## Feature Set (Phase II)
+
+The interface is a desktop-style app with a sidebar: **Home, Assistant, Reminders & Notes, Smart Tools,
+Workflow Studio, Research, Learned Workflows, History & Undo, Memory, Live Monitor, Evaluation, Security,
+Settings**. Simple mode (Settings) shows only the everyday pages.
+
+| Feature | What it does | Safety |
+|---|---|---|
+| Undo Agent | Every change is journaled from the verified result; "undo that" or the History page reverses it (moves back, renames back, restores from the Recycle Bin, removes only unmodified files it created) | Undo passes through the security gate |
+| Folder Organizer | Sorts a folder by file type or by month, with a preview first | Skips partial downloads, hidden and just-modified files; never overwrites |
+| Duplicate Finder | Content-based (SHA-256) duplicate groups and wasted space | Keeps the original; re-checks before removal; Recycle Bin only; high-risk confirmation |
+| Document Intelligence | Summarise, ask questions and compare PDF / Word / text files | Extractive: quotes the document with page numbers, works offline |
+| PC Health and Storage Analyzer | CPU, memory, disks, battery, heaviest programs, folder sizes | Read-only |
+| Smart Search | Type, name, age and size filters, chainable with "and move them to ..." | Same permission checks |
+| Conversation memory | "move them to Desktop", "summarize it", "do that again", "undo that" | Asks a question instead of guessing |
+| Workflow learning | Repeated workflows (3 runs, at least 80% success) are offered as learned workflows; time-of-day suggestions | Pattern detection over recorded runs, not model training |
+| Scheduled workflows | Run learned workflows on an interval (minimum 15 min) | High-risk workflows cannot be scheduled; skipped when permission is missing |
+| Comparison research papers | "Compare A and B" produces an IEEE-style paper with a Comparative Analysis section and a literature review matrix | Cited sentences come from real sources |
+| Live Monitor | Live event stream, runs per day, success rate per agent, CPU and memory | Read-only |
+| Evaluation | Benchmark of interpretation, security and real execution inside a temporary sandbox, saved to `evaluation/results/` | Never touches personal folders |
+| Desktop app and voice | `run_desktop.bat`: own window, tray icon, Ctrl+Shift+Space; push-to-talk voice input and optional spoken replies | Listens only while the mic button is active; no audio is stored |
+
+## Everyday Agents (for non-technical users)
+
+The Home page is one microphone, one text box, a row of quick controls and example sentences.
+Everything below works by voice or by typing, and every change can be undone.
+
+| Agent | Examples | How it works / safety |
+|---|---|---|
+| Music & Media | "play Ilaiyaraaja songs", "next song", "pause" | Plays matching songs from the Music folder; if none match, opens YouTube. Media keys for play/pause/next |
+| Apps | "open WhatsApp", "open Word" | Any app in the Start menu "All apps" list, matched by name. Command Prompt, PowerShell, Terminal, Registry Editor and script hosts are always refused |
+| PC Settings | "set volume to 40", "brightness down", "turn on dark mode", "open wifi settings", "take a screenshot" | The signed-in user's own settings only; no administrator rights; undo restores the previous value |
+| Reminders & Timers | "remind me at 5 pm to call mom", "set a 10 minute timer" | Windows notification plus an in-app pop-up that is read aloud |
+| Notes & Lists | "add milk and eggs to my shopping list", "show my notes" | Stored in the local database; removing a note can be undone |
+| Quick Answers | "weather in Chennai", "what time is it", "what is 15% of 2400", "search Google for ...", "tell me about my PC" | Weather from Open-Meteo; calculations with a restricted evaluator (no code execution) |
+
+## Voice, Hands-free Mode and Tamil
+
+- **Push-to-talk** (default): press the microphone, speak, and AION stops listening when you stop.
+  Audio stays in memory, is sent once to Google's speech service for recognition (internet needed) and
+  is discarded. Nothing is recorded to disk. Replies can be spoken with the voices installed in Windows.
+- **Hands-free mode** (opt-in, sidebar switch or Settings) is for people who cannot use a mouse or
+  keyboard. While the AION window is open it listens and acts only on sentences that start with
+  "AION" (after a reply, a follow-up within 10 seconds needs no name). Voice also controls the app
+  itself: "go to settings", "go back", "scroll down", "click save", "type hello", "press enter",
+  "yes"/"no" for permission questions, "stop", "stop listening", "what can I say".
+  AION waits until it has finished speaking before it listens, so it never hears itself.
+- **Tamil** (Settings > Voice > தமிழ்): spoken or typed everyday Tamil is understood, including the
+  English words Tamil speakers use in Tamil script (வாட்ஸ்அப், வால்யூம், செட்டிங்ஸ்), Tamil word order and
+  case endings: "வாட்ஸ்அப் திற", "இளையராஜா பாட்டு போடு", "சத்தம் 40 வை",
+  "மாலை 5 மணிக்கு அம்மாவுக்கு போன் பண்ண நினைவூட்டு", "சென்னை வானிலை", "செட்டிங்ஸ்க்கு போ".
+  Replies and the menus are shown in Tamil. Spoken Tamil replies need the free Windows Tamil voice
+  (Speech settings > Add voices > Tamil (India)); without it, replies are spoken in English.
+  This is a fixed phrase list (`backend/services/tamil.py`), not machine translation.
+
+Step-by-step demonstrations: **[DEMOS.md](DEMOS.md)**
+(`python scripts/make_demo_sandbox.py` creates a disposable demo folder).
 
 ## Demonstration Workflows
 
@@ -218,17 +287,58 @@ Repeat Demo 1 several times. After threshold:
 - POST /api/permissions/grant
 - POST /api/permissions/revoke
 - WS /ws/workflow/{workflow_id}
+- POST /api/workflow/plan-tasks, GET /api/workflow/runs
+- POST /api/tools/run
+- GET /api/undo/history, GET|POST /api/undo/{workflow_id}
+- GET|DELETE /api/context
+- GET /api/learning/candidates, POST /api/learning/learned, POST /api/learning/dismiss
+- POST /api/learning/learned/{id}/plan, POST /api/learning/learned/{id}/rename, DELETE /api/learning/learned/{id}
+- GET|POST /api/schedules, POST /api/schedules/{id}/toggle, POST /api/schedules/{id}/run, DELETE /api/schedules/{id}
+- GET /api/agents, GET /api/monitor/overview, WS /ws/monitor
+- GET /api/evaluation/metrics, POST /api/evaluation/run, GET /api/evaluation/latest
+
+## Autonomous Research and Document Generation
+
+The optional Research & PDF tab is an additive feature; the existing goal workflow,
+file create/delete APIs, and their permission flow remain available separately.
+Set `AION_RESEARCH_ENABLED=false` to disable the feature without disabling AION.
+
+The user submits one research goal in the UI. AION uses the Goal Agent to extract
+the research topic, creates a task plan through the existing Planner Agent, gathers
+public search-result excerpts and references through the Browser Agent, and formats
+the results as a PDF. Before writing to the user's Downloads directory, the
+Permission Manager checks `file_access`. If permission is not already granted,
+the workflow pauses for the user to allow access once or save a persistent grant.
+The File Agent saves the report without overwriting an existing file and verifies
+the PDF signature and file existence. Progress is streamed over a dedicated
+WebSocket; workflow plans and execution outcomes are also recorded through AION's
+existing memory and learning components.
+
+New API endpoints:
+
+- `GET /api/research/status`
+- `POST /api/research/plan`
+- `POST /api/research/{workflow_id}/execute`
+- `POST /api/research/{workflow_id}/authorize`
+- `POST /api/research/{workflow_id}/cancel`
+- `GET /api/research/{workflow_id}`
+- `WS /ws/research/{workflow_id}`
+
+The report cites the source titles, URLs, and excerpts returned by web search.
+Search-result excerpts are an initial research summary, not a substitute for
+reviewing the full referenced sources.
 
 ## Current Limitations
 - Dependency installation and runtime verification are required on the target machine before full E2E execution.
 - Browser automation currently focuses on public navigation/search patterns.
 - Recovery strategy is implemented for common path issues and can be expanded.
-- Tray integration opens the compact UI in browser; native embedded floating window behavior can be enhanced in next iteration.
+- The desktop window uses pywebview when installed, otherwise Edge/Chrome in app mode.
+- Voice recognition uses Google's online speech service (via the SpeechRecognition library), so voice input needs the internet; typing works offline.
+- Tamil and Hindi understanding covers everyday commands only; other requests should be in English.
+- Brightness control works on built-in laptop screens, not most external monitors.
+- Research synthesis is extractive; LLM-written synthesis would need an API key and is not enabled.
 
 ## Future Scope
-- Richer NLU and robust multi-step planning with strict schema correction loops
-- Native always-on-top floating window anchored near tray icon
-- Voice input/output pipeline
-- Advanced policy engine for fine-grained risk levels
-- Workflow optimization recommendations with user approval flow
-- Expanded UI pages for detailed history, memory, and agent activity
+- Optional LLM-written synthesis, clearly separated from quoted source content
+- Offline speech recognition engine
+- More undo coverage for application and browser actions

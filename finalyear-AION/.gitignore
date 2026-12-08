@@ -27,3 +27,11 @@ frontend/dist/
 
 # VS Code
 .vscode/
+
+# Database backups created before schema migrations
+database/*.backup-*.db
+database/.desktop-profile/
+evaluation/results/*.tmp
+
+# Local database (personal settings, history, notes); created automatically on first run
+database/aion.db

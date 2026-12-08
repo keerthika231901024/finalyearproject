@@ -11,6 +11,26 @@ from typing import Any, Optional
 from backend.automation.path_validator import PathValidator
 
 
+def send_to_recycle_bin(path: Path) -> None:
+    """Move a file or folder to the Windows Recycle Bin (recoverable delete)."""
+    try:
+        from win32com.shell import shell, shellcon  # type: ignore
+    except ImportError as exc:  # pragma: no cover - non-Windows
+        raise OSError("The Windows Recycle Bin is not available on this system") from exc
+
+    flags = (
+        shellcon.FOF_ALLOWUNDO
+        | shellcon.FOF_NOCONFIRMATION
+        | shellcon.FOF_SILENT
+        | shellcon.FOF_NOERRORUI
+    )
+    result, aborted = shell.SHFileOperation(
+        (0, shellcon.FO_DELETE, str(path), None, flags, None, None)
+    )
+    if result != 0 or aborted:
+        raise OSError(f"Recycle Bin operation failed (code {result})")
+
+
 class FileOperationResult:
     """Structured result of a filesystem operation."""
 
@@ -143,6 +163,88 @@ class FileOperations:
                 error=str(e),
                 details={"parent": parent, "name": name},
             )
+
+    @staticmethod
+    def save_pdf(parent: str, name: str, content: bytes) -> FileOperationResult:
+        """Save PDF bytes without overwriting an existing file."""
+        created_path: Path | None = None
+        try:
+            parent_path = PathValidator.validate_write_path(parent)
+            if not name.lower().endswith(".pdf") or Path(name).name != name:
+                raise ValueError("PDF filename must be a plain .pdf filename")
+            if not content.startswith(b"%PDF-"):
+                raise ValueError("Content is not a valid PDF document")
+            if not parent_path.is_dir():
+                raise FileNotFoundError(f"Destination folder does not exist: {parent_path}")
+
+            target_path = parent_path / name
+            with target_path.open("xb") as output:
+                created_path = target_path
+                output.write(content)
+                output.flush()
+
+            if not target_path.is_file() or target_path.stat().st_size != len(content):
+                target_path.unlink(missing_ok=True)
+                raise OSError("Saved PDF failed size verification")
+
+            return FileOperationResult(
+                action="save_pdf",
+                status="COMPLETED",
+                path=PathValidator.normalize_path(target_path),
+                message=f"PDF saved successfully to {target_path}.",
+                verified=True,
+                details={"size": len(content)},
+            )
+        except Exception as e:
+            error = str(e)
+            if created_path is not None and created_path.exists():
+                try:
+                    created_path.unlink()
+                except OSError as cleanup_error:
+                    error = f"{error}; partial file cleanup failed: {cleanup_error}"
+            return FileOperationResult(
+                action="save_pdf",
+                status="FAILED",
+                error=error,
+                details={"parent": parent, "name": name},
+            )
+
+    DOCUMENT_SIGNATURES = {".pdf": b"%PDF-", ".docx": b"PK\x03\x04"}
+
+    @staticmethod
+    def save_document(parent: str, name: str, content: bytes) -> FileOperationResult:
+        """Save a generated PDF or DOCX without overwriting an existing file."""
+        suffix = Path(name).suffix.lower()
+        if suffix == ".pdf":
+            result = FileOperations.save_pdf(parent, name, content)
+            result.action = "save_document"
+            return result
+        try:
+            parent_path = PathValidator.validate_write_path(parent)
+            signature = FileOperations.DOCUMENT_SIGNATURES.get(suffix)
+            if signature is None or Path(name).name != name:
+                raise ValueError("Document name must be a plain .pdf or .docx filename")
+            if not content.startswith(signature):
+                raise ValueError(f"Content is not a valid {suffix} document")
+            if not parent_path.is_dir():
+                raise FileNotFoundError(f"Destination folder does not exist: {parent_path}")
+            target_path = parent_path / name
+            with target_path.open("xb") as output:
+                output.write(content)
+            if not target_path.is_file() or target_path.stat().st_size != len(content):
+                target_path.unlink(missing_ok=True)
+                raise OSError("Saved document failed size verification")
+            return FileOperationResult(
+                action="save_document",
+                status="COMPLETED",
+                path=PathValidator.normalize_path(target_path),
+                message=f"Document saved to {target_path}.",
+                verified=True,
+                details={"size": len(content), "format": suffix.lstrip(".")},
+            )
+        except Exception as e:
+            return FileOperationResult(action="save_document", status="FAILED", error=str(e),
+                                       details={"parent": parent, "name": name})
 
     @staticmethod
     def rename_item(source: str, new_name: str) -> FileOperationResult:
@@ -432,8 +534,12 @@ class FileOperations:
             )
 
     @staticmethod
-    def delete_item(path: str) -> FileOperationResult:
-        """Delete a file or folder with verification."""
+    def delete_item(path: str, permanent: bool = False) -> FileOperationResult:
+        """Delete a file or folder with verification.
+
+        By default the item is sent to the Recycle Bin so it can be restored.
+        Permanent deletion only happens when explicitly requested.
+        """
         try:
             target_path = PathValidator.validate_write_path(path)
 
@@ -444,16 +550,15 @@ class FileOperations:
                     error=f"Item not found: {path}",
                 )
 
-            # Store path info before deletion for verification
             was_dir = target_path.is_dir()
-
-            # Delete
-            if was_dir:
-                shutil.rmtree(str(target_path))
+            if permanent:
+                if was_dir:
+                    shutil.rmtree(str(target_path))
+                else:
+                    target_path.unlink()
             else:
-                target_path.unlink()
+                send_to_recycle_bin(target_path)
 
-            # Verify deletion
             if target_path.exists():
                 return FileOperationResult(
                     action="delete_item",
@@ -463,13 +568,14 @@ class FileOperations:
                 )
 
             item_type = "folder" if was_dir else "file"
+            where = "permanently deleted" if permanent else "moved to the Recycle Bin"
             return FileOperationResult(
                 action="delete_item",
                 status="COMPLETED",
                 path=PathValidator.normalize_path(target_path),
-                message=f"{item_type.capitalize()} deleted successfully.",
+                message=f"{item_type.capitalize()} {where}.",
                 verified=True,
-                details={"type": item_type},
+                details={"type": item_type, "recycled": not permanent, "reversible": not permanent},
             )
 
         except Exception as e:
@@ -607,7 +713,7 @@ class FileOperations:
                 subprocess.Popen(["explorer.exe", str(target_path)])
             else:
                 # If file, open the containing folder and select the file
-                subprocess.Popen(f'explorer.exe /select,"{target_path}"')
+                subprocess.Popen(["explorer.exe", f"/select,{target_path}"])
 
             return FileOperationResult(
                 action="open_in_explorer",
@@ -661,3 +767,57 @@ class FileOperations:
                 error=str(e),
                 details={"path": path},
             )
+
+    # ------------------------------------------------------------ undo support
+
+    @staticmethod
+    def restore_item(path: str) -> FileOperationResult:
+        """Restore an item AION sent to the Recycle Bin back to its original path."""
+        from backend.automation import recycle_bin
+
+        try:
+            target = PathValidator.validate_write_path(path)
+            restored = recycle_bin.restore(target)
+            return FileOperationResult(
+                action="restore_item",
+                status="COMPLETED",
+                path=PathValidator.normalize_path(restored),
+                message=f"Restored {restored.name} from the Recycle Bin.",
+                verified=restored.exists(),
+            )
+        except FileExistsError as e:
+            return FileOperationResult(action="restore_item", status="SKIPPED", path=path,
+                                       message=str(e), error=None)
+        except Exception as e:
+            return FileOperationResult(action="restore_item", status="FAILED", path=path, error=str(e))
+
+    @staticmethod
+    def discard_created(path: str, expected_mtime: float | None = None) -> FileOperationResult:
+        """Undo a creation by sending the item to the Recycle Bin.
+
+        Conservative: a folder is only removed when empty, and a file only when
+        it has not been modified since AION created it.
+        """
+        try:
+            target = PathValidator.validate_write_path(path)
+            if not target.exists():
+                return FileOperationResult(action="discard_created", status="SKIPPED", path=path,
+                                           message=f"{target.name} no longer exists.")
+            if target.is_dir() and any(target.iterdir()):
+                return FileOperationResult(action="discard_created", status="SKIPPED",
+                                           path=str(target),
+                                           message=f"Folder {target.name} is not empty; left in place.")
+            if target.is_file() and expected_mtime is not None:
+                if abs(target.stat().st_mtime - float(expected_mtime)) > 2:
+                    return FileOperationResult(action="discard_created", status="SKIPPED",
+                                               path=str(target),
+                                               message=f"{target.name} was changed after AION created it; left in place.")
+            send_to_recycle_bin(target)
+            if target.exists():
+                return FileOperationResult(action="discard_created", status="FAILED", path=str(target),
+                                           error="Item still exists after removal")
+            return FileOperationResult(action="discard_created", status="COMPLETED", path=str(target),
+                                       message=f"Removed {target.name} (it is in the Recycle Bin).",
+                                       verified=True)
+        except Exception as e:
+            return FileOperationResult(action="discard_created", status="FAILED", path=path, error=str(e))

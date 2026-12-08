@@ -70,7 +70,7 @@ export default function PermissionDialog({
           {/* Explanation */}
           <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
             <p className="text-xs text-blue-200 leading-relaxed">
-              ℹ️ I need permission to perform this action. You can allow this operation once, 
+              I need permission to perform this action. You can allow this operation once, 
               or grant permanent permission for future operations on this location.
             </p>
           </div>

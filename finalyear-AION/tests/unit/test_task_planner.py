@@ -15,4 +15,6 @@ def test_task_planner_builds_capabilities():
             }
         ],
     )
-    assert "file_access" in plan.required_capabilities
+    # Phase II: READ is separated from WRITE, so a read-only search needs file_read.
+    assert "file_read" in plan.required_capabilities
+    assert plan.tasks[0].risk_level == "LOW"

@@ -77,7 +77,7 @@ def test_combine_pdfs_and_move_output(tmp_path: Path):
     assert (desktop / "C.pdf").exists()
 
 
-def test_interpreter_and_registry_support_rename_and_explorer():
+def test_interpreter_and_registry_support_rename_and_explorer(fake_home: Path):
     interpreter = GoalInterpreter()
     parsed = interpreter.interpret("Rename AION_Demo to AION_Project.")
     assert any(task.action == "rename_item" for task in parsed.tasks)
@@ -85,6 +85,7 @@ def test_interpreter_and_registry_support_rename_and_explorer():
     explorer_plan = interpreter.interpret("Open AION_Project in File Explorer.")
     assert any(task.action == "open_in_explorer" for task in explorer_plan.tasks)
 
+    # fake_home redirects Path.home() so the real Downloads folder is never touched.
     project_dir = Path.home() / "Downloads" / "AION_Project"
     project_dir.mkdir(exist_ok=True)
     target_file = project_dir / "test.txt"

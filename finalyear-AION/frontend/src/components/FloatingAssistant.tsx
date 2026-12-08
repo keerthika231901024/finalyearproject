@@ -1,16 +1,31 @@
-import { type ChangeEvent, useEffect, useMemo, useState } from "react";
+import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { approveWorkflow, executeWorkflow, grantPermission, planWorkflow, getPermissions } from "../services/api";
 import PermissionDialog, { PermissionRequest } from "./PermissionDialog";
 import DeleteConfirmDialog from "./DeleteConfirmDialog";
+import ResearchWorkflow from "./ResearchWorkflow";
 
 type ProgressEvent = { task_id?: string; status: string; message: string; error?: string };
-type PlanTask = { id: string; action: string; agent: string; parameters: Record<string, unknown> };
+type PlanTask = {
+  id: string;
+  action: string;
+  agent: string;
+  parameters: Record<string, unknown>;
+  requires_confirmation?: boolean;
+  risk_level?: string | null;
+  security_status?: string | null;
+  security_reason?: string | null;
+};
+type MissingPermission = { capability: string; scope: string; task_id?: string };
 type PlanData = {
   workflow_id: string;
   goal: string;
   tasks: PlanTask[];
   required_capabilities: Record<string, string[]>;
+  missing_permissions?: MissingPermission[];
+  risk_level?: string | null;
+  blocked?: boolean;
 };
+type TaskResult = { task_id: string; action?: string; status: string; message: string; error?: string | null };
 
 export default function FloatingAssistant() {
   const [goal, setGoal] = useState("");
@@ -19,6 +34,8 @@ export default function FloatingAssistant() {
   const [busy, setBusy] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [minimized, setMinimized] = useState(true);
+  const [activeView, setActiveView] = useState<"workflow" | "research">("workflow");
+  const [researchActivity, setResearchActivity] = useState<"idle" | "running" | "waiting">("idle");
   const [pendingPermission, setPendingPermission] = useState<PermissionRequest | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{ path: string; type: "file" | "folder" } | null>(null);
   const [currentPermissions, setCurrentPermissions] = useState<Array<{ capability: string; scope: string; granted: boolean }>>([]);
@@ -44,10 +61,10 @@ export default function FloatingAssistant() {
   }, []);
 
   const iconState = useMemo(() => {
-    if (busy) return "EXECUTING";
-    if (plan) return "WAITING FOR PERMISSION";
+    if (busy || researchActivity === "running") return "EXECUTING";
+    if (plan || researchActivity === "waiting") return "WAITING FOR PERMISSION";
     return "IDLE";
-  }, [busy, plan]);
+  }, [busy, plan, researchActivity]);
 
   const pushLog = (entry: string) =>
     setLog((prev: string[]) => [`${new Date().toLocaleTimeString()} ${entry}`, ...prev].slice(0, 40));
@@ -64,7 +81,12 @@ export default function FloatingAssistant() {
       const response = await planWorkflow(goal);
       console.log("API response received:", response);
       setPlan(response);
-      pushLog("Goal interpreted and workflow planned");
+      onPlanReset();
+      pushLog(
+        response.blocked
+          ? "Plan contains actions blocked by the security policy"
+          : `Goal interpreted and workflow planned (risk: ${response.risk_level ?? "unknown"})`
+      );
     } catch (error: any) {
       console.error("Planning error:", error);
       pushLog(`Planning failed: ${String(error)}`);
@@ -73,51 +95,56 @@ export default function FloatingAssistant() {
     }
   };
 
+  // Refs avoid stale state when the flow resumes after a dialog closes.
+  const grantedThisRun = useRef<Set<string>>(new Set());
+  const highRiskConfirmed = useRef(false);
+
+  const onPlanReset = () => {
+    grantedThisRun.current = new Set();
+    highRiskConfirmed.current = false;
+  };
+
   const onApproveAndRun = async () => {
     if (!plan) return;
     setBusy(true);
-    pushLog("Checking permissions required for workflow...");
 
     try {
-      // Check if any DELETE operations are in the plan
-      const hasDeleteOps = plan.tasks.some((t) => t.action === "delete_item" || t.action === "delete");
-      if (hasDeleteOps) {
-        // Find the first delete operation for confirmation
-        const deleteTask = plan.tasks.find((t) => t.action === "delete_item" || t.action === "delete");
-        if (deleteTask) {
-          const itemPath = (deleteTask.parameters.path as string) || "item";
-          setPendingDelete({ path: itemPath, type: "file" });
-          pushLog("Delete operation detected - awaiting confirmation");
-          setBusy(false);
-          return;
-        }
+      if (plan.blocked) {
+        const reasons = plan.tasks
+          .filter((t) => t.security_status === "BLOCKED")
+          .map((t) => `${t.action}: ${t.security_reason}`);
+        pushLog(`Blocked by security policy - ${reasons.join("; ")}`);
+        setBusy(false);
+        return;
       }
 
-      // Check permissions for each capability
-      const allCapabilities = plan.required_capabilities || {};
-      for (const [capability, scopes] of Object.entries(allCapabilities)) {
-        for (const scope of scopes as string[]) {
-          // Simulate permission check
-          const alreadyGranted = currentPermissions.some(
-            (p) => p.capability === capability && p.scope === scope && p.granted
-          );
-
-          if (!alreadyGranted) {
-            // Request permission
-            setPendingPermission({
-              action: plan.tasks[0]?.action || "unknown",
-              path: scope,
-              capability,
-              message: `I need ${capability} access to perform the requested workflow`,
-            });
-            pushLog(`Permission required: ${capability} on ${scope}`);
-            setBusy(false);
-            return;
-          }
-        }
+      // 1. Explicit confirmation for HIGH-risk tasks (e.g. deletion).
+      const highRisk = plan.tasks.find((t) => t.requires_confirmation);
+      if (highRisk && !highRiskConfirmed.current) {
+        const itemPath = String(highRisk.parameters.path ?? highRisk.parameters.source ?? highRisk.action);
+        setPendingDelete({ path: itemPath, type: "file" });
+        pushLog(`HIGH-risk step (${highRisk.action}) - awaiting confirmation`);
+        setBusy(false);
+        return;
       }
 
-      // All permissions granted, execute workflow
+      // 2. Permissions the backend reported as missing for this plan.
+      const missing = (plan.missing_permissions || []).find(
+        (m) => !grantedThisRun.current.has(`${m.capability}|${m.scope}`)
+      );
+      if (missing) {
+        const task = plan.tasks.find((t) => t.id === missing.task_id);
+        setPendingPermission({
+          action: task?.action || plan.tasks[0]?.action || "unknown",
+          path: missing.scope,
+          capability: missing.capability,
+          message: `I need ${missing.capability} access to ${missing.scope} for this workflow`,
+        });
+        pushLog(`Permission required: ${missing.capability} on ${missing.scope}`);
+        setBusy(false);
+        return;
+      }
+
       await executeWorkflowNow();
     } catch (error: any) {
       pushLog(`Workflow failed: ${String(error)}`);
@@ -133,16 +160,25 @@ export default function FloatingAssistant() {
       await approveWorkflow(plan.workflow_id, true);
 
       pushLog("Executing workflow...");
-      const result = await executeWorkflow(plan.workflow_id, true);
-      pushLog("Workflow completed successfully");
+      const result = await executeWorkflow(plan.workflow_id, true, highRiskConfirmed.current);
+      const results: TaskResult[] = result.results || [];
+      const succeeded = results.filter((r) => r.status === "COMPLETED" || r.status === "RECOVERED").length;
+      for (const r of results) {
+        pushLog(`${r.status}: ${r.action ?? r.task_id} - ${r.error || r.message}`);
+      }
+      pushLog(
+        succeeded === results.length
+          ? `Workflow completed: ${succeeded}/${results.length} tasks succeeded`
+          : `Workflow did not complete: ${succeeded}/${results.length} tasks succeeded`
+      );
 
       if (result.learning_candidates?.length) {
         pushLog("Workflow pattern detected for learning");
       }
 
-      // Reset state
       setGoal("");
       setPlan(null);
+      onPlanReset();
     } catch (error: any) {
       pushLog(`Execution failed: ${String(error)}`);
     } finally {
@@ -153,10 +189,10 @@ export default function FloatingAssistant() {
   const handlePermissionAllow = async (capability: string, scope: string, permanent: boolean) => {
     setBusy(true);
     try {
-      pushLog(`Granting ${capability} access to ${scope}${permanent ? " (permanent)" : ""}...`);
-      await grantPermission(capability, [scope]);
+      pushLog(`Granting ${capability} access to ${scope}${permanent ? " (permanent)" : " (30 minutes)"}...`);
+      await grantPermission(capability, [scope], permanent, 30);
+      grantedThisRun.current.add(`${capability}|${scope}`);
 
-      // Update current permissions
       setCurrentPermissions([
         ...currentPermissions.filter((p) => !(p.capability === capability && p.scope === scope)),
         { capability, scope, granted: true },
@@ -164,11 +200,9 @@ export default function FloatingAssistant() {
 
       pushLog(`Permission granted for ${capability}`);
       setPendingPermission(null);
-
-      // Continue with workflow
       setTimeout(() => {
         onApproveAndRun();
-      }, 500);
+      }, 300);
     } catch (error: any) {
       pushLog(`Failed to grant permission: ${String(error)}`);
       setBusy(false);
@@ -182,15 +216,12 @@ export default function FloatingAssistant() {
   };
 
   const handleDeleteConfirm = async () => {
-    setBusy(true);
-    try {
-      pushLog("Delete confirmed. Executing workflow...");
-      setPendingDelete(null);
-      await executeWorkflowNow();
-    } catch (error: any) {
-      pushLog(`Deletion failed: ${String(error)}`);
-      setBusy(false);
-    }
+    highRiskConfirmed.current = true;
+    setPendingDelete(null);
+    pushLog("High-risk step confirmed.");
+    setTimeout(() => {
+      onApproveAndRun();
+    }, 100);
   };
 
   const handleDeleteCancel = () => {
@@ -249,6 +280,32 @@ export default function FloatingAssistant() {
             </div>
 
             <div className="space-y-3 p-4">
+              <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="AION features">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeView === "workflow"}
+                  className={`rounded-lg border px-2 py-2 text-xs font-semibold ${
+                    activeView === "workflow" ? "border-neon text-neon" : "border-line text-slate-400"
+                  }`}
+                  onClick={() => setActiveView("workflow")}
+                >
+                  Workflow
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeView === "research"}
+                  className={`rounded-lg border px-2 py-2 text-xs font-semibold ${
+                    activeView === "research" ? "border-neon text-neon" : "border-line text-slate-400"
+                  }`}
+                  onClick={() => setActiveView("research")}
+                >
+                  Research &amp; PDF
+                </button>
+              </div>
+
+              <div hidden={activeView !== "workflow"}>
               <p className="text-sm text-slate-200">What would you like me to accomplish?</p>
 
               <textarea
@@ -288,7 +345,11 @@ export default function FloatingAssistant() {
                   <p className="mb-2">Goal: {plan.goal}</p>
                   <ul className="space-y-1">
                     {plan.tasks.map((task: PlanTask) => (
-                      <li key={task.id}>- {task.action} via {task.agent}</li>
+                      <li key={task.id}>
+                        - {task.action} via {task.agent}
+                        {task.risk_level ? ` [${task.risk_level}]` : ""}
+                        {task.security_status === "BLOCKED" ? ` - blocked: ${task.security_reason}` : ""}
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -304,6 +365,11 @@ export default function FloatingAssistant() {
                   <p>Workflow history, memory, learning, and settings are available through API-backed pages.</p>
                 </div>
               )}
+              </div>
+
+              <div hidden={activeView !== "research"}>
+                <ResearchWorkflow onActivityChange={setResearchActivity} />
+              </div>
             </div>
           </div>
         )}
