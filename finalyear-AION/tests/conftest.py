@@ -17,6 +17,7 @@ os.environ.setdefault("OPENAI_API_KEY", "")
 os.environ["OPENAI_API_KEY"] = ""  # tests use the deterministic interpreter
 os.environ.setdefault("AION_ALLOWED_HOSTS", "testserver")
 os.environ["AION_DISABLE_SCHEDULER"] = "1"
+os.environ["AION_DISABLE_LOCAL_AI"] = "1"  # never call a local model from tests
 
 import pytest  # noqa: E402
 

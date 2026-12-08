@@ -38,3 +38,6 @@ database/aion.db
 
 # Encryption secret for contact lookups (DPAPI-protected, per PC) - never commit
 database/*.key
+
+# Offline speech model (downloaded on request, ~480 MB)
+models/

@@ -211,7 +211,9 @@ def interpret_skill(goal: str) -> GoalInterpretation | None:
             re.search(r"\bhow (is|'s) my (pc|computer|laptop|system|machine)\b", low) or \
             re.search(r"\b(about|details of|info on|information about) (my|this) (pc|computer|laptop|system|machine)\b", low) or \
             re.search(r"\b(pc|computer|laptop|system) (info|information|details|specs)\b", low) or \
-            re.search(r"\b(health check|why is my (pc|computer|laptop) slow|cpu usage|ram usage|memory usage|battery (level|status))\b", low):
+            re.search(r"\b(health check|why is my (pc|computer|laptop) slow|cpu usage|ram usage|memory usage|battery (level|status))\b", low) or \
+            re.search(r"\b(how much|what'?s? (?:my|the)) battery\b|\bbattery (left|percentage|charge)\b", low) or \
+            re.search(r"\b(pc|computer|laptop|system|machine) (is )?(running |very |so |too )*slow\b", low):
         return GoalInterpretation(goal="Check PC health", tasks=[
             TaskModel(id="task_1", action="system_health", agent="SystemAgent", parameters={})])
 

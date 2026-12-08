@@ -155,13 +155,13 @@ export default function App() {
           <Logo size={38} />
           <div>
             <p className="text-lg font-bold tracking-wide text-slate-100">AION</p>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">{L("tagline")}</p>
+            <p className={`text-[10px] text-slate-500 ${lang === "ta" ? "" : "uppercase tracking-[0.18em]"}`}>{L("tagline")}</p>
           </div>
         </div>
         <div className="no-scrollbar flex-1 space-y-4 overflow-auto">
           {groups.map((group) => (
             <div key={group}>
-              {!simple && <p className="mb-1.5 px-3 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">{L(group)}</p>}
+              {!simple && <p className={`mb-1.5 px-3 text-[10px] font-medium text-slate-500 ${lang === "ta" ? "" : "uppercase tracking-[0.16em]"}`}>{L(group)}</p>}
               {visible.filter((p) => p.group === group).map((p) => (
                 <button key={p.id} onClick={() => go(p.id)} aria-current={page === p.id ? "page" : undefined}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13px] transition ${

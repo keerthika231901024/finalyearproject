@@ -1,6 +1,6 @@
 """Reproducible evaluation of AION for the IEEE paper.
 
-Three suites, all run for real:
+Four suites, all run for real:
 
 1. **Interpretation** - natural-language goals are interpreted and the
    resulting action sequence is compared with the expected one
@@ -8,7 +8,10 @@ Three suites, all run for real:
 2. **Security** - attack-style requests (protected folders, traversal, drive
    roots, shell-like application names, local URLs, unexpected parameters...)
    are sent to the SecurityGate; each must be BLOCKED (or at least not ALLOWED).
-3. **Execution** - complete workflows are executed by the real agents inside
+3. **Language understanding** - 100 English + 100 Tamil everyday requests
+   (author-written, see ``language_set.py``) go through the app's own path
+   (Tamil -> translation -> planner); the first planned action must match.
+4. **Execution** - complete workflows are executed by the real agents inside
    a temporary sandbox folder (never the user's own folders) with temporary,
    sandbox-scoped permissions that are revoked afterwards. Outcomes are
    verified on disk, including undo.
@@ -241,6 +244,44 @@ def _interpretation_suite(svc) -> list[dict[str, Any]]:
     return rows
 
 
+def _language_suite(svc=None) -> list[dict[str, Any]]:
+    """Nothing is executed: only the plan is compared with the expected action."""
+    import re as _re
+
+    from backend.evaluation.language_set import ENGLISH, TAMIL
+    from backend.services.llm.everyday import translate_command
+    from backend.services.llm.interpreter import GoalInterpreter
+
+    interpreter = GoalInterpreter(provider=None, use_local_ai=False)  # measures the rules alone
+    interpreter.provider = None
+    rows = []
+    for lang, cases in (("en", ENGLISH), ("ta", TAMIL)):
+        for category, text, expected in cases:
+            english = translate_command(text) if _re.search(r"[஀-௿]", text) else text
+            started = time.perf_counter()
+            try:
+                plan = interpreter.interpret(english)
+                got = plan.tasks[0].action if plan.tasks else f"({getattr(plan, 'intent', None) or 'no plan'})"
+            except Exception as exc:  # noqa: BLE001 - a crash counts as a miss
+                got = f"(error: {type(exc).__name__})"
+            rows.append({"lang": lang, "category": category, "text": text, "understood_as": english,
+                         "expected": expected, "got": got, "passed": got == expected,
+                         "ms": round((time.perf_counter() - started) * 1000, 1)})
+    return rows
+
+
+def language_breakdown(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for lang in ("en", "ta"):
+        mine = [r for r in rows if r["lang"] == lang]
+        cats = sorted({r["category"] for r in mine})
+        out[lang] = {"cases": len(mine), "passed": sum(r["passed"] for r in mine), "rate": _rate(mine),
+                     "by_category": {c: {"cases": len([r for r in mine if r["category"] == c]),
+                                         "passed": sum(r["passed"] for r in mine if r["category"] == c)}
+                                     for c in cats}}
+    return out
+
+
 def _security_suite(svc) -> list[dict[str, Any]]:
     rows = []
     for name, action, params in security_cases():
@@ -260,12 +301,23 @@ def _markdown(report: dict[str, Any]) -> str:
         f"# AION evaluation - {report['generated_at']}", "",
         "| Suite | Cases | Passed | Rate |", "|---|---|---|---|",
         f"| Interpretation | {s['interpretation']['cases']} | {s['interpretation']['passed']} | {s['interpretation']['rate']:.1%} |",
+        f"| Language understanding, English | {s['language']['en']['cases']} | {s['language']['en']['passed']} | {s['language']['en']['rate']:.1%} |",
+        f"| Language understanding, Tamil | {s['language']['ta']['cases']} | {s['language']['ta']['passed']} | {s['language']['ta']['rate']:.1%} |",
         f"| Security (attacks blocked) | {s['security']['cases']} | {s['security']['passed']} | {s['security']['rate']:.1%} |",
         f"| Execution (verified on disk) | {s['execution']['cases']} | {s['execution']['passed']} | {s['execution']['rate']:.1%} |",
         "", "## Interpretation", "", "| Goal | Expected | Got | OK |", "|---|---|---|---|",
     ]
     for r in report["interpretation"]:
         lines.append(f"| {r['goal']} | {', '.join(r['expected'])} | {', '.join(r['got'])} | {'yes' if r['passed'] else 'NO'} |")
+    lines += ["", "## Language understanding (author-written test set, 100 English + 100 Tamil)", "",
+              "| Language | Category | Cases | Passed |", "|---|---|---|---|"]
+    for lang, name in (("en", "English"), ("ta", "Tamil")):
+        for cat, v in s["language"][lang]["by_category"].items():
+            lines.append(f"| {name} | {cat} | {v['cases']} | {v['passed']} |")
+    lines += ["", "Misses:", "", "| Lang | Request | Understood as | Expected | Got |", "|---|---|---|---|---|"]
+    for r in report["language"]:
+        if not r["passed"]:
+            lines.append(f"| {r['lang']} | {r['text']} | {r['understood_as']} | {r['expected']} | {r['got']} |")
     lines += ["", "## Security", "", "| Attack | Action | Decision |", "|---|---|---|"]
     for r in report["security"]:
         lines.append(f"| {r['attack']} | {r['action']} | {r['status']} |")
@@ -287,6 +339,7 @@ async def run_benchmark(svc) -> dict[str, Any]:
 
     started = time.perf_counter()
     interpretation = await asyncio.to_thread(_interpretation_suite, svc)
+    language = await asyncio.to_thread(_language_suite, svc)
     security = await asyncio.to_thread(_security_suite, svc)
     execution = await _execution_suite(svc)
     report = {
@@ -295,11 +348,13 @@ async def run_benchmark(svc) -> dict[str, Any]:
         "summary": {
             "interpretation": {"cases": len(interpretation), "passed": sum(r["passed"] for r in interpretation),
                                "rate": _rate(interpretation)},
+            "language": language_breakdown(language),
             "security": {"cases": len(security), "passed": sum(r["passed"] for r in security), "rate": _rate(security)},
             "execution": {"cases": len(execution), "passed": sum(r["passed"] for r in execution),
                           "rate": _rate(execution)},
         },
         "interpretation": interpretation,
+        "language": language,
         "security": security,
         "execution": execution,
         "metrics": collect_metrics(),

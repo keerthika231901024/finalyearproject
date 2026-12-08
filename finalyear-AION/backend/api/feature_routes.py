@@ -327,6 +327,7 @@ class VoiceSettings(BaseModel):
     replies: Optional[bool] = None
     home_city: Optional[str] = Field(default=None, max_length=80)
     hands_free: Optional[bool] = None
+    engine: Optional[str] = None  # "online" (Google) | "offline" (Whisper on this PC)
 
 
 class ListenRequest(BaseModel):
@@ -358,19 +359,23 @@ def _voice_prefs() -> dict[str, Any]:
     return {"language": get_preference("voice_language", DEFAULT_LANGUAGE),
             "replies": get_preference("voice_replies", "0") == "1",
             "home_city": get_preference("home_city", ""),
-            "hands_free": get_preference("hands_free", "0") == "1"}
+            "hands_free": get_preference("hands_free", "0") == "1",
+            "engine": get_preference("voice_engine", "online")}
 
 
 @router.get("/voice/status")
 def voice_status(svc=Depends(get_services)):
     from backend.services.voice import LANGUAGES
 
+    from backend.services import offline_speech
+
     prefs = _voice_prefs()
-    return {**prefs, "languages": LANGUAGES, "microphone": svc.voice.microphone(),
+    return {**prefs, "offline": offline_speech.status(), "languages": LANGUAGES, "microphone": svc.voice.microphone(),
             "voices": svc.voice.voices(), "spoken_language_available": svc.voice.has_voice_for(prefs["language"]),
             "speaking": svc.voice.speaking,
             "privacy": "Push-to-talk unless you turn on hands-free mode. Audio is kept in memory only; when speech "
-                       "is detected it is sent once to the speech service for recognition and then discarded. "
+                       "is detected it is recognised (by Google's speech service online, or on this PC with the "
+                       "offline voice) and then discarded. "
                        "Nothing is recorded to disk. Hands-free mode listens only while the AION window is open, "
                        "shows that it is listening, and acts only on sentences that start with 'AION'."}
 
@@ -390,7 +395,81 @@ def voice_settings(payload: VoiceSettings, svc=Depends(get_services)):
         set_preference("home_city", payload.home_city.strip())
     if payload.hands_free is not None:
         set_preference("hands_free", "1" if payload.hands_free else "0")
+    if payload.engine is not None:
+        from backend.services import offline_speech
+
+        if payload.engine not in {"online", "offline"}:
+            raise HTTPException(status_code=422, detail="Unknown speech engine")
+        if payload.engine == "offline" and not offline_speech.ready():
+            raise HTTPException(status_code=422, detail="Download the offline voice first.")
+        set_preference("voice_engine", payload.engine)
     return voice_status(svc)
+
+
+class LocalAISettings(BaseModel):
+    enabled: Optional[bool] = None
+    model: Optional[str] = Field(default=None, max_length=60, pattern=r"^[\w.\-:/]+$")
+
+
+_pull_state: dict[str, Any] = {"state": "idle", "error": None}
+
+
+@router.get("/local-ai/status")
+def local_ai_status():
+    from backend.services.llm import local_ai
+
+    return {**local_ai.status(), "pull": _pull_state}
+
+
+@router.post("/local-ai/settings")
+def local_ai_settings(payload: LocalAISettings):
+    from backend.memory.preferences import set_preference
+    from backend.services.llm import local_ai
+
+    if payload.model is not None:
+        set_preference("local_ai_model", payload.model)
+    if payload.enabled is not None:
+        if payload.enabled and not local_ai.status()["model_ready"]:
+            raise HTTPException(status_code=422, detail="Install Ollama and download the model first.")
+        set_preference("local_ai", "1" if payload.enabled else "0")
+    return local_ai_status()
+
+
+@router.post("/local-ai/pull")
+def local_ai_pull():
+    """Asks the local Ollama to download the chosen model (runs in the background)."""
+    import threading
+
+    from backend.services.llm import local_ai
+
+    info = local_ai.status()
+    if not info["running"]:
+        raise HTTPException(status_code=422, detail="Ollama is not running. Install it from ollama.com and start it.")
+    if _pull_state["state"] == "downloading" or info["model_ready"]:
+        return local_ai_status()
+
+    def pull() -> None:
+        try:
+            import httpx
+
+            r = httpx.post(f"{local_ai.OLLAMA_URL}/api/pull", json={"model": info["model"], "stream": False},
+                           timeout=3600)
+            r.raise_for_status()
+            _pull_state.update(state="done", error=None)
+        except Exception as exc:  # noqa: BLE001
+            _pull_state.update(state="error", error=f"Download failed ({exc}).")
+
+    _pull_state.update(state="downloading", error=None)
+    threading.Thread(target=pull, name="ollama-pull", daemon=True).start()
+    return local_ai_status()
+
+
+@router.post("/voice/offline/download")
+def voice_offline_download():
+    """Downloads the offline speech model (about 480 MB) once, in the background."""
+    from backend.services import offline_speech
+
+    return offline_speech.start_download()
 
 
 @router.post("/voice/listen")
@@ -401,7 +480,7 @@ def voice_listen(payload: ListenRequest, svc=Depends(get_services)):
 
     language = payload.language or _voice_prefs()["language"]
     try:
-        heard = svc.voice.listen(language, wait_seconds=payload.wait_seconds)
+        heard = svc.voice.listen(language, wait_seconds=payload.wait_seconds, engine=_voice_prefs()["engine"])
     except NothingHeard as exc:
         if payload.quiet:
             return {"text": "", "language": language, "command": ""}

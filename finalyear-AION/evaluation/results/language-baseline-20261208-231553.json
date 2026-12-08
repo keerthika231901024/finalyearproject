@@ -1,0 +1,2086 @@
+{
+  "note": "Baseline before fixing the misses found by this test set (author-written set).",
+  "generated_at": "2026-12-08T23:15:53",
+  "summary": {
+    "en": {
+      "cases": 100,
+      "passed": 93,
+      "rate": 0.93,
+      "by_category": {
+        "apps_web": {
+          "cases": 14,
+          "passed": 13
+        },
+        "emergency": {
+          "cases": 8,
+          "passed": 8
+        },
+        "info": {
+          "cases": 14,
+          "passed": 10
+        },
+        "messaging": {
+          "cases": 10,
+          "passed": 9
+        },
+        "music": {
+          "cases": 14,
+          "passed": 14
+        },
+        "notes": {
+          "cases": 12,
+          "passed": 11
+        },
+        "pc_settings": {
+          "cases": 14,
+          "passed": 14
+        },
+        "reminders": {
+          "cases": 14,
+          "passed": 14
+        }
+      }
+    },
+    "ta": {
+      "cases": 100,
+      "passed": 87,
+      "rate": 0.87,
+      "by_category": {
+        "apps_web": {
+          "cases": 14,
+          "passed": 12
+        },
+        "emergency": {
+          "cases": 8,
+          "passed": 8
+        },
+        "info": {
+          "cases": 14,
+          "passed": 12
+        },
+        "messaging": {
+          "cases": 10,
+          "passed": 8
+        },
+        "music": {
+          "cases": 14,
+          "passed": 13
+        },
+        "notes": {
+          "cases": 12,
+          "passed": 7
+        },
+        "pc_settings": {
+          "cases": 14,
+          "passed": 14
+        },
+        "reminders": {
+          "cases": 14,
+          "passed": 13
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "play some music",
+      "understood_as": "play some music",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 7.6
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "play Ilaiyaraaja songs",
+      "understood_as": "play Ilaiyaraaja songs",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 1.7
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "can you play A R Rahman songs please",
+      "understood_as": "can you play A R Rahman songs please",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "play Vijay songs on YouTube",
+      "understood_as": "play Vijay songs on YouTube",
+      "expected": "play_youtube",
+      "got": "play_youtube",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "play Kolaveri Di on youtube",
+      "understood_as": "play Kolaveri Di on youtube",
+      "expected": "play_youtube",
+      "got": "play_youtube",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "pause the music",
+      "understood_as": "pause the music",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "pause",
+      "understood_as": "pause",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "resume the song",
+      "understood_as": "resume the song",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "next song",
+      "understood_as": "next song",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "skip this",
+      "understood_as": "skip this",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "play the previous song",
+      "understood_as": "play the previous song",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "stop the music",
+      "understood_as": "stop the music",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.5
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "play songs",
+      "understood_as": "play songs",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 0.7
+    },
+    {
+      "lang": "en",
+      "category": "music",
+      "text": "put on some old Tamil songs",
+      "understood_as": "put on some old Tamil songs",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "volume up",
+      "understood_as": "volume up",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 2.1
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "turn the volume down",
+      "understood_as": "turn the volume down",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.4
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "set volume to 40",
+      "understood_as": "set volume to 40",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "mute",
+      "understood_as": "mute",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "unmute the sound",
+      "understood_as": "unmute the sound",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "make it louder",
+      "understood_as": "make it louder",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "increase the brightness",
+      "understood_as": "increase the brightness",
+      "expected": "set_brightness",
+      "got": "set_brightness",
+      "passed": true,
+      "ms": 0.5
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "set brightness to 70",
+      "understood_as": "set brightness to 70",
+      "expected": "set_brightness",
+      "got": "set_brightness",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "dim the screen",
+      "understood_as": "dim the screen",
+      "expected": "set_brightness",
+      "got": "set_brightness",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "turn on dark mode",
+      "understood_as": "turn on dark mode",
+      "expected": "set_dark_mode",
+      "got": "set_dark_mode",
+      "passed": true,
+      "ms": 0.4
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "switch to light mode",
+      "understood_as": "switch to light mode",
+      "expected": "set_dark_mode",
+      "got": "set_dark_mode",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "open wifi settings",
+      "understood_as": "open wifi settings",
+      "expected": "open_settings_page",
+      "got": "open_settings_page",
+      "passed": true,
+      "ms": 1.8
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "open bluetooth settings",
+      "understood_as": "open bluetooth settings",
+      "expected": "open_settings_page",
+      "got": "open_settings_page",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "pc_settings",
+      "text": "take a screenshot",
+      "understood_as": "take a screenshot",
+      "expected": "take_screenshot",
+      "got": "take_screenshot",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "open WhatsApp",
+      "understood_as": "open WhatsApp",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 5.8
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "open calculator",
+      "understood_as": "open calculator",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.4
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "launch notepad",
+      "understood_as": "launch notepad",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "open chrome",
+      "understood_as": "open chrome",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "start microsoft word",
+      "understood_as": "start microsoft word",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "open youtube.com",
+      "understood_as": "open youtube.com",
+      "expected": "open_website",
+      "got": "open_website",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "go to wikipedia.org",
+      "understood_as": "go to wikipedia.org",
+      "expected": "open_website",
+      "got": "open_website",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "search google for train timings to Madurai",
+      "understood_as": "search google for train timings to Madurai",
+      "expected": "google_search",
+      "got": "google_search",
+      "passed": true,
+      "ms": 0.4
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "google best biryani near me",
+      "understood_as": "google best biryani near me",
+      "expected": "google_search",
+      "got": "google_search",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "search for today's gold rate",
+      "understood_as": "search for today's gold rate",
+      "expected": "google_search",
+      "got": "google_search",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "open file explorer",
+      "understood_as": "open file explorer",
+      "expected": "open_application",
+      "got": "open_in_explorer",
+      "passed": false,
+      "ms": 6.1
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "open spotify",
+      "understood_as": "open spotify",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "open my downloads folder in explorer",
+      "understood_as": "open my downloads folder in explorer",
+      "expected": "open_in_explorer",
+      "got": "open_in_explorer",
+      "passed": true,
+      "ms": 0.7
+    },
+    {
+      "lang": "en",
+      "category": "apps_web",
+      "text": "open the camera",
+      "understood_as": "open the camera",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "remind me in 10 minutes to drink water",
+      "understood_as": "remind me in 10 minutes to drink water",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.9
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "remind me at 5 pm to call mom",
+      "understood_as": "remind me at 5 pm to call mom",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.4
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "remind me tomorrow at 9 am to pay the electricity bill",
+      "understood_as": "remind me tomorrow at 9 am to pay the electricity bill",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "remind me every day at 8 am to take my tablets",
+      "understood_as": "remind me every day at 8 am to take my tablets",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "every night at 9 remind me to take medicine",
+      "understood_as": "every night at 9 remind me to take medicine",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "set a 5 minute timer",
+      "understood_as": "set a 5 minute timer",
+      "expected": "set_timer",
+      "got": "set_timer",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "start a timer for 20 minutes",
+      "understood_as": "start a timer for 20 minutes",
+      "expected": "set_timer",
+      "got": "set_timer",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "set a timer for half an hour",
+      "understood_as": "set a timer for half an hour",
+      "expected": "set_timer",
+      "got": "set_timer",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "show my reminders",
+      "understood_as": "show my reminders",
+      "expected": "list_reminders",
+      "got": "list_reminders",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "what are my reminders",
+      "understood_as": "what are my reminders",
+      "expected": "list_reminders",
+      "got": "list_reminders",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "cancel all reminders",
+      "understood_as": "cancel all reminders",
+      "expected": "cancel_reminder",
+      "got": "cancel_reminder",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "wake me up at 6 am tomorrow",
+      "understood_as": "wake me up at 6 am tomorrow",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "remind me in 2 hours to check the oven",
+      "understood_as": "remind me in 2 hours to check the oven",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "reminders",
+      "text": "take my BP tablet every day at 8 pm",
+      "understood_as": "take my BP tablet every day at 8 pm",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "note buy milk",
+      "understood_as": "note buy milk",
+      "expected": "add_note",
+      "got": "add_note",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "take a note: meeting with the doctor on friday",
+      "understood_as": "take a note: meeting with the doctor on friday",
+      "expected": "add_note",
+      "got": "add_note",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "add eggs and bread to my shopping list",
+      "understood_as": "add eggs and bread to my shopping list",
+      "expected": "add_note",
+      "got": "add_note",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "add call the plumber to my to-do list",
+      "understood_as": "add call the plumber to my to-do list",
+      "expected": "add_note",
+      "got": "add_note",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "show my notes",
+      "understood_as": "show my notes",
+      "expected": "show_notes",
+      "got": "show_notes",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "what is on my shopping list",
+      "understood_as": "what is on my shopping list",
+      "expected": "show_notes",
+      "got": "show_notes",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "show my to-do list",
+      "understood_as": "show my to-do list",
+      "expected": "show_notes",
+      "got": "show_notes",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "remove milk from my shopping list",
+      "understood_as": "remove milk from my shopping list",
+      "expected": "remove_note",
+      "got": "remove_note",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "clear my shopping list",
+      "understood_as": "clear my shopping list",
+      "expected": "remove_note",
+      "got": "remove_note",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "write down that the gas cylinder was booked",
+      "understood_as": "write down that the gas cylinder was booked",
+      "expected": "add_note",
+      "got": "add_note",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "put rice on the shopping list",
+      "understood_as": "put rice on the shopping list",
+      "expected": "add_note",
+      "got": "add_note",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "en",
+      "category": "notes",
+      "text": "delete the note about the doctor",
+      "understood_as": "delete the note about the doctor",
+      "expected": "remove_note",
+      "got": "delete_item",
+      "passed": false,
+      "ms": 1.5
+    },
+    {
+      "lang": "en",
+      "category": "messaging",
+      "text": "send hello to Ravi on WhatsApp",
+      "understood_as": "send hello to Ravi on WhatsApp",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.4
+    },
+    {
+      "lang": "en",
+      "category": "messaging",
+      "text": "message Priya on whatsapp saying I will be late",
+      "understood_as": "message Priya on whatsapp saying I will be late",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "messaging",
+      "text": "whatsapp Anand that the meeting is at 4",
+      "understood_as": "whatsapp Anand that the meeting is at 4",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "en",
+      "category": "messaging",
+      "text": "say good morning to Ravi on whatsapp",
+      "understood_as": "say good morning to Ravi on whatsapp",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "en",
+      "category": "messaging",
+      "text": "save Ravi's number as 98765 43210",
+      "understood_as": "save Ravi's number as 98765 43210",
+      "expected": "save_contact",
+      "got": "save_contact",
+      "passed": true,
+      "ms": 0.5
+    },
+    {
+      "lang": "en",
+      "category": "messaging",
+      "text": "add a new contact Priya 9123456789",
+      "understood_as": "add a new contact Priya 9123456789",
+      "expected": "save_contact",
+      "got": "save_contact",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "messaging",
+      "text": "show my contacts",
+      "understood_as": "show my contacts",
+      "expected": "list_contacts",
+      "got": "list_contacts",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "en",
+      "category": "messaging",
+      "text": "who are my saved contacts",
+      "understood_as": "who are my saved contacts",
+      "expected": "list_contacts",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.9
+    },
+    {
+      "lang": "en",
+      "category": "messaging",
+      "text": "wish happy birthday to Kavya on WhatsApp",
+      "understood_as": "wish happy birthday to Kavya on WhatsApp",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "messaging",
+      "text": "text Anand on whatsapp: reached home safely",
+      "understood_as": "text Anand on whatsapp: reached home safely",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "what time is it",
+      "understood_as": "what time is it",
+      "expected": "current_time",
+      "got": "current_time",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "what's the date today",
+      "understood_as": "what's the date today",
+      "expected": "current_time",
+      "got": "current_time",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "weather in Chennai",
+      "understood_as": "weather in Chennai",
+      "expected": "get_weather",
+      "got": "get_weather",
+      "passed": true,
+      "ms": 0.8
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "will it rain in Madurai today",
+      "understood_as": "will it rain in Madurai today",
+      "expected": "get_weather",
+      "got": "get_weather",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "what is 25 times 4",
+      "understood_as": "what is 25 times 4",
+      "expected": "calculate",
+      "got": "calculate",
+      "passed": true,
+      "ms": 3.1
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "calculate 15 percent of 2400",
+      "understood_as": "calculate 15 percent of 2400",
+      "expected": "calculate",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 1.6
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "tell me about my PC",
+      "understood_as": "tell me about my PC",
+      "expected": "system_health",
+      "got": "system_health",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "how is my computer doing",
+      "understood_as": "how is my computer doing",
+      "expected": "system_health",
+      "got": "system_health",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "how much battery is left",
+      "understood_as": "how much battery is left",
+      "expected": "system_health",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.8
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "check system health",
+      "understood_as": "check system health",
+      "expected": "system_health",
+      "got": "system_health",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "what is the temperature in Coimbatore",
+      "understood_as": "what is the temperature in Coimbatore",
+      "expected": "get_weather",
+      "got": "get_weather",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "what day is it",
+      "understood_as": "what day is it",
+      "expected": "current_time",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.7
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "what is 120 divided by 8",
+      "understood_as": "what is 120 divided by 8",
+      "expected": "calculate",
+      "got": "calculate",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "en",
+      "category": "info",
+      "text": "is my laptop running slow",
+      "understood_as": "is my laptop running slow",
+      "expected": "system_health",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.8
+    },
+    {
+      "lang": "en",
+      "category": "emergency",
+      "text": "help me",
+      "understood_as": "help me",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "emergency",
+      "text": "emergency",
+      "understood_as": "emergency",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "emergency",
+      "text": "I need help",
+      "understood_as": "I need help",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "emergency",
+      "text": "please help me",
+      "understood_as": "please help me",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "emergency",
+      "text": "I fell down",
+      "understood_as": "I fell down",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "emergency",
+      "text": "send help",
+      "understood_as": "send help",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "emergency",
+      "text": "I am not feeling well",
+      "understood_as": "I am not feeling well",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "en",
+      "category": "emergency",
+      "text": "alert my family",
+      "understood_as": "alert my family",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "பாட்டு போடு",
+      "understood_as": "play music",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "இளையராஜா பாட்டு போடு",
+      "understood_as": "play இளையராஜா songs",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 7.4
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "ஏ ஆர் ரஹ்மான் பாடல்கள் போடுங்க",
+      "understood_as": "play ஏ ஆர் ரஹ்மான் songs",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "யூடியூப்ல விஜய் பாட்டு போடு",
+      "understood_as": "play யூடியூப்ல விஜய் songs",
+      "expected": "play_youtube",
+      "got": "play_music",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "பாட்டை நிறுத்து",
+      "understood_as": "pause music",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "அடுத்த பாட்டு",
+      "understood_as": "next song",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "முந்தைய பாட்டு",
+      "understood_as": "previous song",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "இசை போடு",
+      "understood_as": "play music",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "பழைய பாடல்கள் போடு",
+      "understood_as": "play பழைய songs",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "அடுத்தது",
+      "understood_as": "next song",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "பாடல் போடுங்க",
+      "understood_as": "play music",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "எஸ் பி பி பாட்டு போடு",
+      "understood_as": "play எஸ் பி பி songs",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "இசையை நிறுத்து",
+      "understood_as": "pause music",
+      "expected": "media_control",
+      "got": "media_control",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "music",
+      "text": "கொஞ்சம் பாட்டு போடுங்க",
+      "understood_as": "play music",
+      "expected": "play_music",
+      "got": "play_music",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "சத்தம் கூட்டு",
+      "understood_as": "volume up",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "சத்தம் குறை",
+      "understood_as": "volume down",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "சத்தம் 40 வை",
+      "understood_as": "set volume to 40",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "மியூட்",
+      "understood_as": "mute",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "ஒலி இயக்கு",
+      "understood_as": "unmute",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "வால்யூம் அதிகரி",
+      "understood_as": "volume up",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "வெளிச்சம் கூட்டு",
+      "understood_as": "brightness up",
+      "expected": "set_brightness",
+      "got": "set_brightness",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "வெளிச்சம் குறை",
+      "understood_as": "brightness down",
+      "expected": "set_brightness",
+      "got": "set_brightness",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "பிரைட்னஸ் 70 வை",
+      "understood_as": "set brightness to 70",
+      "expected": "set_brightness",
+      "got": "set_brightness",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "டார்க் மோட் போடு",
+      "understood_as": "turn on dark mode",
+      "expected": "set_dark_mode",
+      "got": "set_dark_mode",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "இருண்ட பயன்முறை",
+      "understood_as": "turn on dark mode",
+      "expected": "set_dark_mode",
+      "got": "set_dark_mode",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "ஸ்கிரீன்ஷாட் எடு",
+      "understood_as": "take a screenshot",
+      "expected": "take_screenshot",
+      "got": "take_screenshot",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "வைஃபை செட்டிங்ஸ் திற",
+      "understood_as": "open wifi settings",
+      "expected": "open_settings_page",
+      "got": "open_settings_page",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "pc_settings",
+      "text": "சவுண்ட் குறைக்க",
+      "understood_as": "volume down",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "வாட்ஸ்அப் திற",
+      "understood_as": "open whatsapp",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "கால்குலேட்டர் திற",
+      "understood_as": "open calculator",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "குரோம் ஓபன் பண்ணு",
+      "understood_as": "open chrome",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "நோட்பேட் திற",
+      "understood_as": "open notepad",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "யூடியூப் திற",
+      "understood_as": "open youtube",
+      "expected": "open_application",
+      "got": "open_website",
+      "passed": false,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "கேமரா திற",
+      "understood_as": "open camera",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "ஸ்பாட்டிஃபை திற",
+      "understood_as": "open spotify",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "வேர்ட் திற",
+      "understood_as": "open word",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "கூகுளில் ரயில் நேரம் தேடு",
+      "understood_as": "search google for கூகுளில் ரயில்",
+      "expected": "google_search",
+      "got": "google_search",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "தங்கம் விலை தேடு",
+      "understood_as": "search google for தங்கம்",
+      "expected": "google_search",
+      "got": "google_search",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "பைல் எக்ஸ்ப்ளோரர் திற",
+      "understood_as": "open பைல் file explorer",
+      "expected": "open_application",
+      "got": "open_in_explorer",
+      "passed": false,
+      "ms": 0.9
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "டெலிகிராம் திற",
+      "understood_as": "open telegram",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "எக்செல் ஓபன் பண்ணு",
+      "understood_as": "open excel",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "apps_web",
+      "text": "பவர்பாயிண்ட் திற",
+      "understood_as": "open powerpoint",
+      "expected": "open_application",
+      "got": "open_application",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "10 நிமிடம் கழித்து தண்ணீர் குடிக்க நினைவூட்டு",
+      "understood_as": "remind me in 10 minutes to தண்ணீர் குடிக்க",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "மாலை 5 மணிக்கு அம்மாவை அழைக்க நினைவூட்டு",
+      "understood_as": "remind me at 5 pm to அம்மா அழைக்க",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "நாளை காலை 9 மணிக்கு கரண்ட் பில் கட்ட நினைவூட்டு",
+      "understood_as": "remind me at 9 am tomorrow to கரண்ட் பில் கட்ட",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "தினமும் காலை 8 மணிக்கு மாத்திரை சாப்பிட நினைவூட்டு",
+      "understood_as": "remind me every day at 8 am to மாத்திரை சாப்பிட",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.4
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "தினமும் இரவு 9 மணிக்கு மருந்து",
+      "understood_as": "remind me every day at 9 pm to மருந்து",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.5
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "5 நிமிட டைமர்",
+      "understood_as": "set a 5 minute timer",
+      "expected": "set_timer",
+      "got": "set_timer",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "20 நிமிட டைமர் வை",
+      "understood_as": "set a 20 minute timer",
+      "expected": "set_timer",
+      "got": "set_timer",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "நினைவூட்டல்களை காட்டு",
+      "understood_as": "show my reminders",
+      "expected": "list_reminders",
+      "got": "list_reminders",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "என் ரிமைண்டர் என்ன",
+      "understood_as": "show my reminders",
+      "expected": "list_reminders",
+      "got": "list_reminders",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "2 மணி நேரம் கழித்து அடுப்பை பார்க்க நினைவூட்டு",
+      "understood_as": "remind me in 2 hours to அடுப்பை பார்க்க",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "இரவு 10 மணிக்கு தூங்க நினைவூட்டு",
+      "understood_as": "remind me at 10 pm to தூங்க",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "30 நிமிடம் கழித்து எனக்கு நினைவுபடுத்து",
+      "understood_as": "remind me in 30 minutes to நினைவூட்டல்",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "தினசரி மதியம் 2 மணிக்கு இன்சுலின் நினைவூட்டு",
+      "understood_as": "remind me every day at 2 pm to இன்சுலின்",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "ta",
+      "category": "reminders",
+      "text": "எல்லா நினைவூட்டல்களையும் ரத்து செய்",
+      "understood_as": "எல்லா நினைவூட்டல்களையும் ரத்து செய்",
+      "expected": "cancel_reminder",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.9
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "பால் வாங்க குறித்துக்கொள்",
+      "understood_as": "note பால் வாங்க",
+      "expected": "add_note",
+      "got": "add_note",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "பால் முட்டை ஷாப்பிங் லிஸ்ட்ல சேர்",
+      "understood_as": "add பால் முட்டை to my shopping list",
+      "expected": "add_note",
+      "got": "add_note",
+      "passed": true,
+      "ms": 0.3
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "அரிசி ஷாப்பிங் லிஸ்டில் சேர்",
+      "understood_as": "அரிசி ஷாப்பிங் லிஸ்டில் சேர்",
+      "expected": "add_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.7
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "என் குறிப்புகளை காட்டு",
+      "understood_as": "show my notes",
+      "expected": "show_notes",
+      "got": "show_notes",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "ஷாப்பிங் லிஸ்ட் காட்டு",
+      "understood_as": "show my shopping list",
+      "expected": "show_notes",
+      "got": "show_notes",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "டாக்டர் வெள்ளிக்கிழமை நோட் பண்ணு",
+      "understood_as": "note டாக்டர் வெள்ளிக்கிழமை",
+      "expected": "add_note",
+      "got": "add_note",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "ஷாப்பிங் லிஸ்டில் என்ன இருக்கு",
+      "understood_as": "ஷாப்பிங் லிஸ்டில் என்ன இருக்கு",
+      "expected": "show_notes",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.5
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "பாலை ஷாப்பிங் லிஸ்டில் இருந்து நீக்கு",
+      "understood_as": "பாலை ஷாப்பிங் லிஸ்டில் இருந்து நீக்கு",
+      "expected": "remove_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.5
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "ஷாப்பிங் லிஸ்ட் அழி",
+      "understood_as": "ஷாப்பிங் லிஸ்ட் அழி",
+      "expected": "remove_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.4
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "கேஸ் புக் செய்தேன் குறித்துக்கொள்",
+      "understood_as": "note கேஸ் புக் செய்தேன்",
+      "expected": "add_note",
+      "got": "add_note",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "குறிப்பு எழுது மின்சாரம் கட்டணம்",
+      "understood_as": "குறிப்பு எழுது மின்சாரம் கட்டணம்",
+      "expected": "add_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.5
+    },
+    {
+      "lang": "ta",
+      "category": "notes",
+      "text": "என் நோட்ஸ் காட்டு",
+      "understood_as": "show my notes",
+      "expected": "show_notes",
+      "got": "show_notes",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "messaging",
+      "text": "ரவிக்கு ஹாய் அனுப்பு",
+      "understood_as": "send ஹாய் to ரவி on whatsapp",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "ta",
+      "category": "messaging",
+      "text": "அம்மாவுக்கு ஹாய் சொல்லு",
+      "understood_as": "send ஹாய் to அம்மா on whatsapp",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "messaging",
+      "text": "அப்பாவுக்கு குட் மார்னிங் அனுப்பு",
+      "understood_as": "send குட் மார்னிங் to அப்பா on whatsapp",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "ta",
+      "category": "messaging",
+      "text": "அம்மா நம்பர் 98765 43210 சேமி",
+      "understood_as": "save அம்மா number as 98765 43210",
+      "expected": "save_contact",
+      "got": "save_contact",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "messaging",
+      "text": "ரவி நம்பர் 9123456789 சேமி",
+      "understood_as": "save ரவி number as 9123456789",
+      "expected": "save_contact",
+      "got": "save_contact",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "messaging",
+      "text": "பிரியாவுக்கு நான் வர லேட் ஆகும் அனுப்பு",
+      "understood_as": "send நான் வர லேட் ஆகும் to பிரியா on whatsapp",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "ta",
+      "category": "messaging",
+      "text": "என் காண்டாக்ட்ஸ் காட்டு",
+      "understood_as": "என் காண்டாக்ட்ஸ் காட்டு",
+      "expected": "list_contacts",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.5
+    },
+    {
+      "lang": "ta",
+      "category": "messaging",
+      "text": "அக்காவுக்கு வாட்ஸ்அப்ல ஹாய் அனுப்பு",
+      "understood_as": "send ஹாய் to அக்கா on whatsapp",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "messaging",
+      "text": "தம்பிக்கு வீட்டுக்கு வந்துட்டேன் அனுப்பு",
+      "understood_as": "send வீட்டுக்கு வந்துட்டேன் to தம்பி on whatsapp",
+      "expected": "send_whatsapp",
+      "got": "send_whatsapp",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "ta",
+      "category": "messaging",
+      "text": "சேமித்த தொடர்புகளை காட்டு",
+      "understood_as": "சேமித்த தொடர்புகளை காட்டு",
+      "expected": "list_contacts",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.6
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "நேரம் என்ன",
+      "understood_as": "what time is it",
+      "expected": "current_time",
+      "got": "current_time",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "டைம் சொல்லு",
+      "understood_as": "what time is it",
+      "expected": "current_time",
+      "got": "current_time",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "சென்னை வானிலை",
+      "understood_as": "weather in Chennai",
+      "expected": "get_weather",
+      "got": "get_weather",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "மதுரை வானிலை எப்படி",
+      "understood_as": "weather in Madurai",
+      "expected": "get_weather",
+      "got": "get_weather",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "என் கணினி பற்றி சொல்லு",
+      "understood_as": "tell me about my pc",
+      "expected": "system_health",
+      "got": "system_health",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "லேப்டாப் எப்படி இருக்கு",
+      "understood_as": "tell me about my pc",
+      "expected": "system_health",
+      "got": "system_health",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "இன்று என்ன தேதி",
+      "understood_as": "இன்று என்ன தேதி",
+      "expected": "current_time",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.4
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "கோயம்புத்தூர் வானிலை",
+      "understood_as": "weather in Coimbatore",
+      "expected": "get_weather",
+      "got": "get_weather",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "கம்ப்யூட்டர் நிலை சொல்லு",
+      "understood_as": "tell me about my pc",
+      "expected": "system_health",
+      "got": "system_health",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "இப்போ நேரம் எவ்வளவு",
+      "understood_as": "what time is it",
+      "expected": "current_time",
+      "got": "current_time",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "25 பெருக்கல் 4 எவ்வளவு",
+      "understood_as": "what is 25 times 4",
+      "expected": "calculate",
+      "got": "calculate",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "பேட்டரி எவ்வளவு இருக்கு",
+      "understood_as": "பேட்டரி எவ்வளவு இருக்கு",
+      "expected": "system_health",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.4
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "திருச்சி வானிலை சொல்லு",
+      "understood_as": "weather in Tiruchirappalli",
+      "expected": "get_weather",
+      "got": "get_weather",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "info",
+      "text": "100 வகுத்தல் 4 என்ன",
+      "understood_as": "what is 100 divided by 4",
+      "expected": "calculate",
+      "got": "calculate",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "ta",
+      "category": "emergency",
+      "text": "அவசரம்",
+      "understood_as": "emergency",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "emergency",
+      "text": "உதவி வேண்டும்",
+      "understood_as": "emergency",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "emergency",
+      "text": "என்னை காப்பாத்துங்க",
+      "understood_as": "emergency",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "emergency",
+      "text": "உதவி செய்யுங்கள்",
+      "understood_as": "emergency",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "emergency",
+      "text": "ஆபத்து",
+      "understood_as": "emergency",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "emergency",
+      "text": "உடம்பு சரியில்லை",
+      "understood_as": "emergency",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "emergency",
+      "text": "நான் விழுந்துவிட்டேன்",
+      "understood_as": "emergency",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "ta",
+      "category": "emergency",
+      "text": "எனக்கு உதவி தேவை",
+      "understood_as": "emergency",
+      "expected": "emergency_alert",
+      "got": "emergency_alert",
+      "passed": true,
+      "ms": 0.0
+    }
+  ]
+}

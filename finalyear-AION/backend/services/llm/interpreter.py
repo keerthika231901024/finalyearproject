@@ -12,8 +12,9 @@ from backend.services.llm.openai_provider import OpenAIProvider
 
 
 class GoalInterpreter:
-    def __init__(self, provider: BaseLLMProvider | None = None) -> None:
+    def __init__(self, provider: BaseLLMProvider | None = None, use_local_ai: bool = True) -> None:
         self.provider = provider
+        self.use_local_ai = use_local_ai  # Ollama fallback for requests the rules don't understand
         if not self.provider and settings.openai_api_key:
             self.provider = OpenAIProvider(api_key=settings.openai_api_key)
 
@@ -503,6 +504,23 @@ class GoalInterpreter:
                 )
             ]
             return GoalInterpretation(goal="Open VS Code", tasks=tasks)
+
+        # Not understood by the rules: a local AI model (if the user turned it on) may
+        # rephrase it as one known command, which the rules then interpret as usual.
+        if self.use_local_ai and not getattr(self, "_in_local_ai", False):
+            from backend.services.llm import local_ai
+
+            if local_ai.enabled():
+                command = local_ai.rewrite(goal)
+                if command and command.lower() != goal.strip().lower():
+                    self._in_local_ai = True
+                    try:
+                        again = self._heuristic_interpret(command)
+                    finally:
+                        self._in_local_ai = False
+                    if not (len(again.tasks) == 1 and again.tasks[0].action == "list_directory"):
+                        again.goal = f"{again.goal} (understood by local AI as \"{command}\")"
+                        return again
 
         # Default: list home directory
         return GoalInterpretation(

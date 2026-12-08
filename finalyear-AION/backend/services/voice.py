@@ -3,9 +3,14 @@ window, where the browser speech API is not available).
 
 Listening is push-to-talk only: the microphone is opened when the user presses
 the microphone button and closed as soon as they stop speaking (or after
-``max_seconds``). The audio stays in memory, is sent once to the speech
-recogniser (Google's speech service, used by the SpeechRecognition library;
-it needs the internet) and is then discarded. Nothing is written to disk.
+``max_seconds``). The audio stays in memory and is then discarded; nothing is
+written to disk. Two recognisers:
+
+* online (default): sent once to Google's speech service (SpeechRecognition
+  library); needs the internet, best for Tamil.
+* offline: Whisper on this PC (backend/services/offline_speech.py); the audio
+  never leaves the computer. Also used automatically when the internet is down
+  and the offline model has been downloaded.
 
 Spoken replies use the voices installed in Windows (SAPI / OneCore), chosen to
 match the selected language when such a voice is installed.
@@ -99,7 +104,7 @@ class VoiceService:
         return b"".join(frames)
 
     def listen(self, language: str = DEFAULT_LANGUAGE, max_seconds: float = 12.0,
-               wait_seconds: float = 6.0) -> dict[str, Any]:
+               wait_seconds: float = 6.0, engine: str = "online") -> dict[str, Any]:
         language = language if language in LANGUAGES else DEFAULT_LANGUAGE
         if not self._listen_lock.acquire(blocking=False):
             raise VoiceError("AION is already listening.")
@@ -119,21 +124,46 @@ class VoiceService:
             except Exception as exc:  # noqa: BLE001
                 raise VoiceError(f"The microphone could not be opened ({exc}). "
                                  "Check Windows Settings > Privacy > Microphone.") from exc
-            import speech_recognition as sr  # type: ignore
-
-            audio = sr.AudioData(pcm, _RATE, 2)
-            del pcm  # the recording is not kept
             try:
-                text = sr.Recognizer().recognize_google(audio, language=language)
-            except sr.UnknownValueError as exc:
-                raise NothingHeard("Sorry, I couldn't make out the words. Please try again.") from exc
-            except sr.RequestError as exc:
-                raise VoiceError("Speech recognition needs an internet connection. "
-                                 "You can type your request instead.") from exc
-            return {"text": str(text).strip(), "language": language}
+                return self._recognise(pcm, language, engine)
+            finally:
+                del pcm  # the recording is not kept
         finally:
             self._stop.clear()
             self._listen_lock.release()
+
+    @staticmethod
+    def _offline(pcm: bytes, language: str, why: str) -> dict[str, Any]:
+        from backend.services import offline_speech
+
+        try:
+            text = offline_speech.transcribe(pcm, _RATE, language)
+        except Exception as exc:  # noqa: BLE001
+            raise VoiceError(f"Offline speech recognition failed ({exc}).") from exc
+        if not text or len(text.strip(" .,!?")) < 2:
+            raise NothingHeard("Sorry, I couldn't make out the words. Please try again.")
+        return {"text": text.strip(), "language": language, "engine": why}
+
+    def _recognise(self, pcm: bytes, language: str, engine: str) -> dict[str, Any]:
+        from backend.services import offline_speech
+
+        if engine == "offline":
+            return self._offline(pcm, language, "offline")
+        import speech_recognition as sr  # type: ignore
+
+        audio = sr.AudioData(pcm, _RATE, 2)
+        try:
+            text = sr.Recognizer().recognize_google(audio, language=language)
+        except sr.UnknownValueError as exc:
+            raise NothingHeard("Sorry, I couldn't make out the words. Please try again.") from exc
+        except sr.RequestError as exc:
+            if offline_speech.ready():  # no internet: fall back to the offline recogniser
+                return self._offline(pcm, language, "offline (no internet)")
+            raise VoiceError("Speech recognition needs an internet connection. Download the offline voice "
+                             "in Settings > Voice, or type your request instead.") from exc
+        finally:
+            del audio
+        return {"text": str(text).strip(), "language": language, "engine": "online"}
 
     # -------------------------------------------------------------- speaking
     @staticmethod

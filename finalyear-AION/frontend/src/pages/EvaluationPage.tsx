@@ -32,14 +32,16 @@ export default function EvaluationPage() {
   const s = report?.summary;
   return (
     <div className="space-y-4">
-      <PageHeader title="Evaluation" subtitle="Reproducible measurements for the IEEE paper. The benchmark interprets 22 goals, sends 16 attack-style requests to the security gate, and executes 10 workflows for real inside a temporary sandbox folder (never your own folders) with temporary permissions that are revoked afterwards."
+      <PageHeader title="Evaluation" subtitle="Reproducible measurements for the IEEE paper. The benchmark interprets 22 goals, tests understanding of 100 English and 100 Tamil everyday requests, sends 16 attack-style requests to the security gate, and executes 10 workflows for real inside a temporary sandbox folder (never your own folders) with temporary permissions that are revoked afterwards."
         actions={<Button kind="primary" onClick={run} disabled={busy}>{busy ? "Running benchmark…" : "Run benchmark"}</Button>} />
       <ErrorNote error={error} />
 
       {!report ? <Empty>No benchmark has been run yet.</Empty> : (
         <>
           <p className="text-xs text-slate-400">Last run {fmtTime(report.generated_at)} · {report.duration_seconds}s{report.files ? ` · saved to ${report.files[1]}` : ""}</p>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
+            {s.language && <Stat label="Understands English" value={pct(s.language.en.rate)} hint={`${s.language.en.passed}/${s.language.en.cases} requests`} />}
+            {s.language && <Stat label="Understands Tamil" value={pct(s.language.ta.rate)} hint={`${s.language.ta.passed}/${s.language.ta.cases} requests`} />}
             <Stat label="Interpretation accuracy" value={pct(s.interpretation.rate)} hint={`${s.interpretation.passed}/${s.interpretation.cases} goals`} />
             <Stat label="Attacks blocked" value={pct(s.security.rate)} hint={`${s.security.passed}/${s.security.cases} requests`} />
             <Stat label="Workflows verified on disk" value={pct(s.execution.rate)} hint={`${s.execution.passed}/${s.execution.cases} scenarios`} />
@@ -65,6 +67,34 @@ export default function EvaluationPage() {
               </table>
             </Card>
           </div>
+          {s.language && report.language && (
+            <Card title="Language understanding by category (author-written test set)">
+              <table className="w-full text-left text-xs text-slate-300">
+                <thead className="text-slate-400"><tr><th>Category</th><th>English</th><th>Tamil</th></tr></thead>
+                <tbody>{Object.keys(s.language.en.by_category).map((c) => {
+                  const en = s.language.en.by_category[c];
+                  const ta = s.language.ta.by_category[c] || { passed: 0, cases: 0 };
+                  return (
+                    <tr key={c} className="border-t border-line/60">
+                      <td className="py-1 capitalize">{c.replace("_", " ")}</td>
+                      <td className={en.passed === en.cases ? "text-good" : "text-warn"}>{en.passed}/{en.cases}</td>
+                      <td className={ta.passed === ta.cases ? "text-good" : "text-warn"}>{ta.passed}/{ta.cases}</td>
+                    </tr>);
+                })}</tbody>
+              </table>
+              {report.language.some((x: any) => !x.passed) && (
+                <div className="mt-3">
+                  <p className="mb-1 text-xs text-slate-400">Not understood as expected</p>
+                  <ul className="space-y-0.5 text-[11px] text-slate-300">
+                    {report.language.filter((x: any) => !x.passed).map((x: any) => (
+                      <li key={x.lang + x.text}>“{x.text}” → <span className="text-bad">{x.got}</span> <span className="text-slate-500">(expected {x.expected})</span></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <p className="mt-2 text-[11px] text-slate-500">Requests written by the project team to cover the everyday agents; not recordings of real users. Nothing is executed: only the planned action is checked.</p>
+            </Card>
+          )}
           <Card title="Interpretation cases">
             <table className="w-full text-left text-[11px] text-slate-300">
               <thead className="text-slate-400"><tr><th>Goal</th><th>Actions</th><th /></tr></thead>

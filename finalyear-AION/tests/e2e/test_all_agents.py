@@ -339,7 +339,7 @@ def test_hands_free_setting_and_quiet_listening(client, monkeypatch):
     from backend.api.feature_routes import get_services
     voice = get_services().voice
 
-    def nothing(language, wait_seconds=6.0):
+    def nothing(language, wait_seconds=6.0, engine="online"):
         raise NothingHeard("I didn't hear anything.")
     monkeypatch.setattr(voice, "listen", nothing)
     # Hands-free mode: silence is not an error, AION just listens again.
@@ -349,7 +349,7 @@ def test_hands_free_setting_and_quiet_listening(client, monkeypatch):
     assert client.post("/api/voice/listen", headers=AUTH, json={}).status_code == 422
     assert client.post("/api/voice/listen", headers=AUTH, json={"wait_seconds": 99}).status_code == 422
 
-    monkeypatch.setattr(voice, "listen", lambda language, wait_seconds=6.0: {"text": "AION play music", "language": language})
+    monkeypatch.setattr(voice, "listen", lambda language, wait_seconds=6.0, engine="online": {"text": "AION play music", "language": language})
     assert client.post("/api/voice/listen", headers=AUTH, json={"quiet": True}).json()["command"] == "AION play music"
     client.post("/api/voice/settings", headers=AUTH, json={"hands_free": False})
 

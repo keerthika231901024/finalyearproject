@@ -46,7 +46,8 @@ def _interpret_messaging(text: str, low: str) -> GoalInterpretation | None:
         if name:
             return _one(f"Save {name}'s number", "save_contact", "MessagingAgent",
                         {"name": name, "phone": number.group(1)})
-    if re.fullmatch(r"(?:show|list|open|see|what are)(?: me)?(?: all)?(?: my)? (?:contacts|contact list|whatsapp contacts|saved contacts)", low):
+    if re.fullmatch(r"(?:show|list|open|see|what are|who are|tell me|read)(?: me)?(?: all)?(?: my)?(?: saved| whatsapp)? "
+                    r"(?:contacts|contact list|numbers|saved numbers)", low):
         return _one("Show saved contacts", "list_contacts", "MessagingAgent", {})
 
     whatsapp = "whatsapp" in low
@@ -396,6 +397,9 @@ def interpret_everyday(goal: str, now: datetime | None = None) -> GoalInterpreta
     if m:
         return _one(f"Remove {m.group(1)} from your {m.group(2)} list", "remove_note", "NotesAgent",
                     {"text": m.group(1), "list_name": m.group(2)})
+    m = re.fullmatch(r"(?:remove|delete|erase)\s+(?:the\s+|my\s+)?note\s+(?:about|on|saying|that says|with)\s+(?:the\s+)?(.+)", low)
+    if m:
+        return _one("Remove a note", "remove_note", "NotesAgent", {"text": m.group(1)})
     m = re.fullmatch(r"clear\s+(?:my\s+|the\s+)?([\w\- ]+?)\s+list", low)
     if m:
         return _one(f"Clear your {m.group(1)} list", "remove_note", "NotesAgent",
@@ -414,7 +418,7 @@ def interpret_everyday(goal: str, now: datetime | None = None) -> GoalInterpreta
             return None  # the assistant asks for the city
         return _one(f"Weather in {city.title()}", "get_weather", "WebInfoAgent", {"city": city})
     if re.fullmatch(r"(what('s| is) the )?(time|date|day)( is it| now| today)?( now)?|what time is it|what('s| is) today'?s? date|"
-                    r"which day is (it )?today|tell me the (time|date)", low):
+                    r"which day is (it )?today|tell me the (time|date)|what (day|date) is (it|today)( today)?", low):
         return _one("Tell the time and date", "current_time", "WebInfoAgent", {})
 
     # ---------------------------------------------------------- calculator

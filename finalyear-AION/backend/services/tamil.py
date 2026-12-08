@@ -168,6 +168,13 @@ def translate_tamil(text: str) -> str | None:
         if re.fullmatch(pattern, t):
             return english
 
+    if re.search(r"(காண்டாக்ட்|கான்டாக்ட்|தொடர்பு|நம்பர்)\S*\s*(காட்டு|காண்பி|சொல்லு|படி|லிஸ்ட்)", t):
+        return "show my contacts"
+    if re.fullmatch(r"(இன்று|இன்னைக்கு|இன்றைக்கு)?\s*(என்ன\s*)?(தேதி|கிழமை)\s*(என்ன|சொல்லு)?", t):
+        return "what is the date today"
+    if re.search(r"(பேட்டரி|சார்ஜ்)\S*\s*(எவ்வளவு|எப்படி|நிலை|சொல்லு|எத்தனை)", t):
+        return "battery status"
+
     # ---------------------------------------------------------------- the PC
     if re.search(r"(கணினி|கம்ப்யூட்டர்|லேப்டாப்|பிசி|சிஸ்டம்)\S*\s*(பற்றி|எப்படி|நிலை|விவரம்|ஹெல்த்|ஆரோக்கியம்)", t):
         return "tell me about my pc"
@@ -187,6 +194,8 @@ def translate_tamil(text: str) -> str | None:
     m = re.search(r"(\d+)\s*(?:நிமிட|நிமிஷ)\S*\s*(?:டைமர்|டைமர்|timer)", t)
     if m:
         return f"set a {m.group(1)} minute timer"
+    if re.search(r"(நினைவூட்டல்|ரிமைண்டர்)\S*\s*(ரத்து|கேன்சல்|நீக்கு|அழி)", t):
+        return "cancel all reminders"
     if re.search(r"(நினைவூட்டல்|ரிமைண்டர்)\S*\s*(காட்டு|காண்பி|சொல்லு|படி|என்ன)", t):
         return "show my reminders"
 
@@ -204,15 +213,29 @@ def translate_tamil(text: str) -> str | None:
         return f"send {m.group('msg').strip()} to {who} on whatsapp"
 
     # -------------------------------------------------------------- notes
-    m = re.fullmatch(r"(?P<items>.+?)\s+(?P<l>\S+?)\s*(?:லிஸ்ட்|பட்டியல்)\S*\s*(?:சேர்|போடு|ஆட்|add)\S*", t)
+    m = re.fullmatch(r"(?P<items>.+?)\s*(?:ஐ|யை)?\s+(?P<l>\S+?)\s*(?:லிஸ்ட்|லிஸ்டி|லிஸ்டு|பட்டியல்)\S*\s*(?:இருந்து|இலிருந்து)\s*"
+                     r"(?:நீக்கு|எடு|அழி|டிலீட்)\S*", t)
+    if m:
+        items = re.sub(r"(ஐ|யை|வை)$", "", m.group("items").strip())
+        return f"remove {items} from my {to_english(m.group('l'))} list"
+    m = re.fullmatch(r"(?:என்\s*)?(?P<l>\S+?)\s*(?:லிஸ்ட்|லிஸ்டி|லிஸ்டு|பட்டியல்)\S*\s*(?:அழி|கிளியர்|காலி\s*பண்ணு|காலி\s*செய்)\S*", t)
+    if m:
+        return f"clear my {to_english(m.group('l'))} list"
+    m = re.fullmatch(r"(?:என்\s*)?(?P<l>\S+?)\s*(?:லிஸ்ட்|லிஸ்டி|லிஸ்டு|பட்டியல்)\S*\s*(?:என்ன\s*(?:இருக்கு|உள்ளது|இருக்கிறது)|என்ன)", t)
+    if m:
+        return f"show my {to_english(m.group('l'))} list"
+    m = re.fullmatch(r"(?P<items>.+?)\s+(?P<l>\S+?)\s*(?:லிஸ்ட்|லிஸ்டி|லிஸ்டு|பட்டியல்)\S*\s*(?:சேர்|போடு|ஆட்|add)\S*", t)
     if m:
         items = re.sub(r"(ஐ|யை)$", "", m.group("items").strip())
         return f"add {items} to my {to_english(m.group('l'))} list"
-    m = re.fullmatch(r"(?:என்\s*)?(?P<l>\S+?)\s*(?:லிஸ்ட்|பட்டியல்)\S*\s*(?:காட்டு|காண்பி|சொல்லு|படி)\S*", t)
+    m = re.fullmatch(r"(?:என்\s*)?(?P<l>\S+?)\s*(?:லிஸ்ட்|லிஸ்டி|லிஸ்டு|பட்டியல்)\S*\s*(?:காட்டு|காண்பி|சொல்லு|படி)\S*", t)
     if m:
         return f"show my {to_english(m.group('l'))} list"
     if re.search(r"(குறிப்பு|நோட்ஸ்)\S*\s*(காட்டு|காண்பி|சொல்லு|படி)", t):
         return "show my notes"
+    m = re.fullmatch(r"(?:குறிப்பு|நோட்)\s*(?:எழுது|போடு|பண்ணு)\s+(?P<t>.+)", t)
+    if m:
+        return f"note {m.group('t')}"
     m = re.fullmatch(r"(?P<t>.+?)\s*(?:என்று|னு|ன்னு)?\s*(?:குறித்துக்கொள்|குறிச்சுக்கோ|குறித்து வை|நோட்|எழுதி வை)\S*", t)
     if m:
         return f"note {m.group('t')}"
@@ -261,6 +284,10 @@ def translate_tamil(text: str) -> str | None:
         return f"what is {m.group('a')} {op} {m.group('b')}"
 
     # --------------------------------------------------------- music & video
+    m = re.fullmatch(r"(?:யூடியூப்|யூட்யூப்)\S*\s+(?P<q>.+?)\s*(?:பாட்டு|பாடல்|பாடல்கள்|பாட்டுகள்|வீடியோ|சாங்ஸ்)?\S*\s*"
+                     r"(?:போடு|ப்ளே|பாரு|பார்|இயக்கு|போடுங்க)\S*", t)
+    if m:
+        return f"play {m.group('q')} songs on youtube"
     m = re.fullmatch(r"(?P<q>.+?)\s*(?:ஐ|யை)?\s*(?:யூடியூப்|யூட்யூப்)\S*\s*(?:போடு|ப்ளே|பாரு|பார்|இயக்கு|போடுங்க)\S*", t)
     if m:
         return f"play {m.group('q')} on youtube"

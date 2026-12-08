@@ -168,3 +168,14 @@ def test_emergency_alert_left_typed_when_whatsapp_not_in_front():
 ])
 def test_tamil_accessibility_phrases(tamil, english):
     assert translate_tamil(tamil) == english
+
+
+# ------------------------------------------------------- language test suite
+def test_language_suite_runs_both_languages_and_stays_accurate():
+    from backend.evaluation.benchmark import _language_suite, language_breakdown
+
+    rows = _language_suite()
+    summary = language_breakdown(rows)
+    assert summary["en"]["cases"] == 100 and summary["ta"]["cases"] == 100
+    # Guard against regressions (measured 99/100 and 98/100 when this test was written).
+    assert summary["en"]["rate"] >= 0.95 and summary["ta"]["rate"] >= 0.95

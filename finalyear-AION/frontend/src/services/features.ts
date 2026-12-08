@@ -78,10 +78,12 @@ export const securityActions = () => getJSON<any[]>("/api/security/actions");
 // Voice (done by the AION backend) ---------------------------------------------
 export type VoiceStatus = {
   language: string; replies: boolean; home_city: string; hands_free: boolean; speaking?: boolean;
+  engine?: "online" | "offline";
+  offline?: { installed: boolean; model: string; size_mb: number; state: string; error: string | null; folder: string };
   languages: Record<string, string>;
   microphone: { available: boolean; name: string | null; error?: string };
   voices: string[]; spoken_language_available: boolean; privacy: string;
 };
 export const voiceStatus = () => getJSON<VoiceStatus>("/api/voice/status");
-export const saveVoiceSettings = (settings: { language?: string; replies?: boolean; home_city?: string; hands_free?: boolean }) =>
+export const saveVoiceSettings = (settings: { language?: string; replies?: boolean; home_city?: string; hands_free?: boolean; engine?: string }) =>
   sendJSON<VoiceStatus>("/api/voice/settings", settings);

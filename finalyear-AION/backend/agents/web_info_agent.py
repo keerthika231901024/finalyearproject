@@ -63,6 +63,7 @@ def site_url(name: str) -> str | None:
 
 def normalise_expression(text: str) -> str:
     t = re.sub(r"^\s*(?:the|a)\s+", "", text.lower())
+    t = re.sub(r"\s*(?:percent|per cent)\b", "%", t)
     t = re.sub(r"(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)", r"(\1/100*\2)", t)
     words = {"plus": "+", "minus": "-", "times": "*", "multiplied by": "*", "into": "*", "x": "*",
              "divided by": "/", "by": "/", "over": "/", "to the power of": "**", "power": "**", "squared": "**2",

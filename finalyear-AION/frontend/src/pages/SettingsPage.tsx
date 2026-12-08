@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import ContactsCard from "../components/ContactsCard";
 import EmergencyCard from "../components/EmergencyCard";
+import LocalAICard from "../components/LocalAICard";
 import { easyViewOn, onEasyViewChange, setEasyView } from "../services/accessibility";
 import Icon from "../components/Icon";
 import { Button, Card, ErrorNote, Field, PageHeader, inputClass } from "../components/ui";
@@ -33,7 +34,7 @@ export default function SettingsPage() {
     voiceStatus().then((s) => { setStatus(s); setCity(s.home_city || ""); }).catch((e) => setError(String(e.message || e)));
   }, []);
 
-  async function update(change: { language?: string; replies?: boolean; home_city?: string }, done: string) {
+  async function update(change: { language?: string; replies?: boolean; home_city?: string; engine?: string }, done: string) {
     setError(null);
     try {
       const s = await saveVoiceSettings(change);
@@ -123,8 +124,8 @@ export default function SettingsPage() {
               </div>
               <p className="flex gap-2 rounded-lg border border-line/60 p-2 text-[11px] text-slate-400">
                 <Icon name="lock" size={14} className="mt-0.5" />
-                <span>{status.privacy} Speech is recognised by Google's speech service, so voice input needs the
-                  internet; typing always works offline.</span></p>
+                <span>{status.privacy} Typing always works offline.</span></p>
+              <OfflineVoice status={status} onChange={setStatus} update={update} />
             </div>
           )}
         </Card>
@@ -171,6 +172,7 @@ export default function SettingsPage() {
 
         <ContactsCard />
         <EmergencyCard />
+        <LocalAICard />
 
         <Card title="Profile">
           <Field label="Your name"><input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></Field>
@@ -189,6 +191,64 @@ export default function SettingsPage() {
           </ul>
         </Card>
       </div>
+    </div>
+  );
+}
+
+/** Choose online (Google) or offline (Whisper on this PC) speech recognition. */
+function OfflineVoice({ status, onChange, update }: {
+  status: VoiceStatus; onChange: (s: VoiceStatus) => void;
+  update: (change: { engine?: string }, done: string) => Promise<void>;
+}) {
+  const off = status.offline;
+  const [busy, setBusy] = useState(false);
+  // While downloading, check every few seconds.
+  useEffect(() => {
+    if (off?.state !== "downloading") return;
+    const timer = window.setInterval(() => { void voiceStatus().then(onChange).catch(() => undefined); }, 4000);
+    return () => window.clearInterval(timer);
+  }, [off?.state, onChange]);
+  if (!off) return null;
+  const ready = off.state === "ready";
+
+  async function download() {
+    setBusy(true);
+    try { await sendJSON("/api/voice/offline/download"); onChange(await voiceStatus()); } finally { setBusy(false); }
+  }
+
+  return (
+    <div className="rounded-lg border border-line/60 p-3">
+      <p className="text-sm font-medium text-slate-100">Speech recognition</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        {(["online", "offline"] as const).map((engine) => (
+          <label key={engine} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-[12px] ${
+            (status.engine || "online") === engine ? "border-neon bg-neon/10" : "border-line"} ${engine === "offline" && !ready ? "opacity-50" : ""}`}>
+            <input type="radio" name="engine" className="mt-0.5 accent-[#a3e635]" checked={(status.engine || "online") === engine}
+              disabled={engine === "offline" && !ready}
+              onChange={() => void update({ engine }, engine === "offline" ? "Voice is now recognised on this PC" : "Voice uses Google's online recogniser")} />
+            <span>
+              <b className="text-slate-100">{engine === "online" ? "Online (Google)" : "Offline (on this PC)"}</b><br />
+              <span className="text-slate-400">{engine === "online"
+                ? "Most accurate, best for Tamil. Needs the internet."
+                : "No internet needed; your voice never leaves this PC. English works well, Tamil is less accurate."}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      {!ready && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-slate-300">
+          {off.state === "downloading" ? <span>Downloading the offline voice (about {off.size_mb} MB)… you can keep using AION.</span> : (
+            <>
+              <Button small onClick={() => void download()} disabled={busy || !off.installed}>
+                Download offline voice (about {off.size_mb} MB)
+              </Button>
+              {!off.installed && <span className="text-warn">The faster-whisper package is not installed.</span>}
+            </>
+          )}
+          {off.error && <span className="text-warn">{off.error}</span>}
+        </div>
+      )}
+      {ready && <p className="mt-2 text-[11px] text-slate-400">Offline voice is downloaded. When the internet is down AION switches to it automatically.</p>}
     </div>
   );
 }

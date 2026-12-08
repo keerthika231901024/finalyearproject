@@ -85,6 +85,13 @@ AION uses a controlled automation layer:
 - Optional destructive-operation confirmation flags
 - No arbitrary shell/code execution from LLM outputs
 - Structured logging without secret exposure
+- **Personal data encrypted at rest** (`backend/security/crypto.py`): requests, chat context, notes,
+  reminders, contacts, preferences, task details and the undo journal are encrypted with the Windows
+  Data Protection API (DPAPI) before they are written to SQLite, so only the same Windows account on the
+  same PC can read them (a copied `aion.db` is unreadable). Contact look-ups use an HMAC "blind index".
+  Migration 2 encrypted existing rows and rebuilt the file (`VACUUM`) so no plaintext is left in free
+  pages. Limit: software running as the same Windows user can still ask DPAPI to decrypt; whole-disk
+  protection needs Windows Device Encryption / BitLocker. The security audit log stays readable.
 
 ## Permission Model
 Permissions are capability-based and scope-aware.
@@ -175,10 +182,16 @@ From repository root:
 
 python -m pytest -q tests
 
-(unit, security and end-to-end tests: 216 at the time of writing; they use a temporary database and a
+(unit, security and end-to-end tests: 272 at the time of writing; they use a temporary database and a
 temporary home folder, and the Windows controls are replaced by stand-ins, so nothing on the PC changes.)
 
-Benchmark for the paper: `python -m backend.evaluation.benchmark`
+Benchmark for the paper: `python -m backend.evaluation.benchmark` (or Evaluation > Run benchmark).
+It includes a language-understanding suite of 100 English + 100 Tamil everyday requests
+(`backend/evaluation/language_set.py`). The set was written by the project team, not collected from
+users. The first run scored 93/100 English and 87/100 Tamil (saved as
+`evaluation/results/language-baseline-*.json`); the misses were then fixed, giving 99/100 and 98/100.
+Because the fixes were guided by this set, report the baseline too, and use a fresh set of phrasings
+from real users for an unbiased figure.
 
 Manual live-API workflows are in `tests/manual/`. They are not collected by pytest because they can create, move, or delete files when run against a live backend.
 
@@ -215,11 +228,28 @@ Everything below works by voice or by typing, and every change can be undone.
 | Apps | "open WhatsApp", "open Word" | Any app in the Start menu "All apps" list, matched by name. Command Prompt, PowerShell, Terminal, Registry Editor and script hosts are always refused |
 | PC Settings | "set volume to 40", "brightness down", "turn on dark mode", "open wifi settings", "take a screenshot" | The signed-in user's own settings only; no administrator rights; undo restores the previous value |
 | Reminders & Timers | "remind me at 5 pm to call mom", "set a 10 minute timer" | Windows notification plus an in-app pop-up that is read aloud |
+| Daily medicine & routines | "remind me every day at 8 am to take my tablets", "தினமும் காலை 8 மணிக்கு மாத்திரை சாப்பிட நினைவூட்டு", Reminders page > Daily medicine | Repeats every day; a day missed while AION was closed fires once, then moves to the next day |
+| Emergency help | "help me", "emergency", "I fell down", "அவசரம்", "உதவி வேண்டும்" | Sends a WhatsApp alert to the contacts chosen in Settings > Emergency help (with the user's name, time and an optional address). HIGH risk: a large "Send help alert?" dialog asks first, answerable by voice ("yes"). Plain "help" still lists commands |
 | Notes & Lists | "add milk and eggs to my shopping list", "show my notes" | Stored in the local database; removing a note can be undone |
 | WhatsApp messages | "say hi to Amma", "message Ravi saying I'll be late", "அம்மாவுக்கு ஹாய் அனுப்பு", "save Amma's number as 98765 43210" | Contacts are saved by the user in AION (Settings > WhatsApp contacts), on this PC only. Uses WhatsApp's click-to-chat link; AION presses Enter only when WhatsApp is the window in front. HIGH risk: the person and the exact words are confirmed before every message; a sent message cannot be undone |
 | Quick Answers | "weather in Chennai", "what time is it", "what is 15% of 2400", "search Google for ...", "tell me about my PC" | Weather from Open-Meteo; calculations with a restricted evaluator (no code execution) |
 
 ## Voice, Hands-free Mode and Tamil
+
+- **Read aloud**: "read this page", "read my reminders", "read my notes" (Tamil: "இந்தப் பக்கத்தை படி"),
+  or the *Read page* button under the microphone.
+- **Easy-to-see mode**: bigger text and buttons with stronger contrast - "bigger text" / "பெரிய எழுத்து",
+  the *Bigger text* button, or Settings > Simple mode.
+- **Offline voice** (Settings > Voice > Speech recognition): Whisper "small" (faster-whisper, about 480 MB,
+  downloaded once into `models/whisper/`) recognises speech on this PC, so the audio never leaves the
+  computer. English is accurate; Tamil is less accurate than the online recogniser, which stays the
+  default. If the internet is down and the offline voice is downloaded, AION switches automatically.
+  Measured on this laptop's CPU: a 4-second sentence takes about 4 seconds to recognise.
+- **Smarter understanding (local AI, optional)**: with [Ollama](https://ollama.com) installed and the
+  `qwen2.5:3b` model downloaded (Settings > Smarter understanding), requests the rules don't understand
+  are rewritten by the local model as ONE known AION command, which the normal rules and SecurityGate then
+  handle. The model never executes anything; its output must match the command list and is rejected if it
+  contains shell-like text. Off by default; never used by tests or the benchmark.
 
 - **Push-to-talk** (default): press the microphone, speak, and AION stops listening when you stop.
   Audio stays in memory, is sent once to Google's speech service for recognition (internet needed) and
@@ -338,12 +368,12 @@ reviewing the full referenced sources.
 - Browser automation currently focuses on public navigation/search patterns.
 - Recovery strategy is implemented for common path issues and can be expanded.
 - The desktop window uses pywebview when installed, otherwise Edge/Chrome in app mode.
-- Voice recognition uses Google's online speech service (via the SpeechRecognition library), so voice input needs the internet; typing works offline.
+- Online voice recognition uses Google's speech service; the optional offline voice (Whisper small) works without internet but is less accurate for Tamil and slower on a CPU.
+- The local-AI fallback requires the user to install Ollama and a ~2 GB model; it was tested with a simulated model server, not a live model, during development.
 - Tamil and Hindi understanding covers everyday commands only; other requests should be in English.
 - Brightness control works on built-in laptop screens, not most external monitors.
 - Research synthesis is extractive; LLM-written synthesis would need an API key and is not enabled.
 
 ## Future Scope
 - Optional LLM-written synthesis, clearly separated from quoted source content
-- Offline speech recognition engine
 - More undo coverage for application and browser actions

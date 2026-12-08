@@ -62,8 +62,12 @@ export default function HomePage() {
   const busyRef = useRef(false);
 
   useEffect(() => {
-    voiceStatus().then((s) => setLang(s.language.startsWith("ta") ? "ta" : s.language.startsWith("hi") ? "hi" : "en"))
+    const load = () => voiceStatus()
+      .then((s) => setLang(s.language.startsWith("ta") ? "ta" : s.language.startsWith("hi") ? "hi" : "en"))
       .catch(() => undefined);
+    void load();
+    window.addEventListener("aion:settings", load);  // language changed in Settings
+    return () => window.removeEventListener("aion:settings", load);
   }, []);
   const t = T[lang] || T.en;
 
