@@ -204,6 +204,15 @@ def translate_command(text: str) -> str:
             return (prefix + english).strip()
         t = rest
         return prefix + _translate_table(t)
+    # Tanglish: Tamil typed in English letters ("amma ku hi anupu").
+    from backend.services.tanglish import looks_tanglish, translate_tanglish
+
+    woke = re.match(r"^(?:hey\s+|hi\s+|ok\s+)?aion\b[\s,.:!-]*", t, re.I)
+    body = t[woke.end():] if woke else t
+    if body and looks_tanglish(body):
+        english = translate_tanglish(body)
+        if english is not None:
+            return (("AION " if woke else "") + english).strip()
     return _translate_table(t)
 
 

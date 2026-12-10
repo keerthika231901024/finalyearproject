@@ -176,6 +176,31 @@ def test_language_suite_runs_both_languages_and_stays_accurate():
 
     rows = _language_suite()
     summary = language_breakdown(rows)
-    assert summary["en"]["cases"] == 100 and summary["ta"]["cases"] == 100
+    assert summary["en"]["cases"] == 100 and summary["ta"]["cases"] == 100 and summary["tanglish"]["cases"] == 100
     # Guard against regressions (measured 99/100 and 98/100 when this test was written).
-    assert summary["en"]["rate"] >= 0.95 and summary["ta"]["rate"] >= 0.95
+    assert summary["en"]["rate"] >= 0.95 and summary["ta"]["rate"] >= 0.95 and summary["tanglish"]["rate"] >= 0.95
+
+
+# ------------------------------------------------------------------ Tanglish
+@pytest.mark.parametrize("tanglish, english", [
+    ("amma ku hi anupu", "send hi to amma on whatsapp"),
+    ("paatu podu", "play music"),
+    ("volume kammi pannu", "volume down"),
+    ("dhinamum kaalai 8 manikku maathirai saapida remind pannu", "remind me every day at 8 am to maathirai saapida"),
+    ("kaapathunga", "help me"),
+    ("AION, time enna", "AION what time is it"),
+])
+def test_tanglish_is_translated(tanglish, english):
+    from backend.services.llm.everyday import translate_command
+
+    assert translate_command(tanglish) == english
+
+
+@pytest.mark.parametrize("english", [
+    "play some music", "open notepad", "set a timer for half an hour", "what is on my shopping list",
+    "remind me at 5 pm to call mom", "um, what time is it", "send hello to Ravi on WhatsApp",
+])
+def test_plain_english_is_left_alone(english):
+    from backend.services.llm.everyday import translate_command
+
+    assert translate_command(english) == english

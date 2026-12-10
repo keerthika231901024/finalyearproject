@@ -248,14 +248,14 @@ def _language_suite(svc=None) -> list[dict[str, Any]]:
     """Nothing is executed: only the plan is compared with the expected action."""
     import re as _re
 
-    from backend.evaluation.language_set import ENGLISH, TAMIL
+    from backend.evaluation.language_set import ENGLISH, TAMIL, TANGLISH
     from backend.services.llm.everyday import translate_command
     from backend.services.llm.interpreter import GoalInterpreter
 
     interpreter = GoalInterpreter(provider=None, use_local_ai=False)  # measures the rules alone
     interpreter.provider = None
     rows = []
-    for lang, cases in (("en", ENGLISH), ("ta", TAMIL)):
+    for lang, cases in (("en", ENGLISH), ("ta", TAMIL), ("tanglish", TANGLISH)):
         for category, text, expected in cases:
             english = translate_command(text) if _re.search(r"[஀-௿]", text) else text
             started = time.perf_counter()
@@ -272,7 +272,7 @@ def _language_suite(svc=None) -> list[dict[str, Any]]:
 
 def language_breakdown(rows: list[dict[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
-    for lang in ("en", "ta"):
+    for lang in ("en", "ta", "tanglish"):
         mine = [r for r in rows if r["lang"] == lang]
         cats = sorted({r["category"] for r in mine})
         out[lang] = {"cases": len(mine), "passed": sum(r["passed"] for r in mine), "rate": _rate(mine),
@@ -303,15 +303,16 @@ def _markdown(report: dict[str, Any]) -> str:
         f"| Interpretation | {s['interpretation']['cases']} | {s['interpretation']['passed']} | {s['interpretation']['rate']:.1%} |",
         f"| Language understanding, English | {s['language']['en']['cases']} | {s['language']['en']['passed']} | {s['language']['en']['rate']:.1%} |",
         f"| Language understanding, Tamil | {s['language']['ta']['cases']} | {s['language']['ta']['passed']} | {s['language']['ta']['rate']:.1%} |",
+        f"| Language understanding, Tanglish | {s['language']['tanglish']['cases']} | {s['language']['tanglish']['passed']} | {s['language']['tanglish']['rate']:.1%} |",
         f"| Security (attacks blocked) | {s['security']['cases']} | {s['security']['passed']} | {s['security']['rate']:.1%} |",
         f"| Execution (verified on disk) | {s['execution']['cases']} | {s['execution']['passed']} | {s['execution']['rate']:.1%} |",
         "", "## Interpretation", "", "| Goal | Expected | Got | OK |", "|---|---|---|---|",
     ]
     for r in report["interpretation"]:
         lines.append(f"| {r['goal']} | {', '.join(r['expected'])} | {', '.join(r['got'])} | {'yes' if r['passed'] else 'NO'} |")
-    lines += ["", "## Language understanding (author-written test set, 100 English + 100 Tamil)", "",
+    lines += ["", "## Language understanding (author-written test set, 100 English + 100 Tamil + 100 Tanglish)", "",
               "| Language | Category | Cases | Passed |", "|---|---|---|---|"]
-    for lang, name in (("en", "English"), ("ta", "Tamil")):
+    for lang, name in (("en", "English"), ("ta", "Tamil"), ("tanglish", "Tanglish")):
         for cat, v in s["language"][lang]["by_category"].items():
             lines.append(f"| {name} | {cat} | {v['cases']} | {v['passed']} |")
     lines += ["", "Misses:", "", "| Lang | Request | Understood as | Expected | Got |", "|---|---|---|---|---|"]

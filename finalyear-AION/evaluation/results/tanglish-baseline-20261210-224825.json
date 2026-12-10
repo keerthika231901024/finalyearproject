@@ -1,0 +1,1044 @@
+{
+  "note": "Tanglish baseline: test set written before the Tanglish translator existed.",
+  "summary": {
+    "cases": 100,
+    "passed": 12,
+    "rate": 0.12,
+    "by_category": {
+      "apps_web": {
+        "cases": 14,
+        "passed": 2
+      },
+      "emergency": {
+        "cases": 8,
+        "passed": 0
+      },
+      "info": {
+        "cases": 14,
+        "passed": 2
+      },
+      "messaging": {
+        "cases": 10,
+        "passed": 0
+      },
+      "music": {
+        "cases": 14,
+        "passed": 0
+      },
+      "notes": {
+        "cases": 12,
+        "passed": 0
+      },
+      "pc_settings": {
+        "cases": 14,
+        "passed": 5
+      },
+      "reminders": {
+        "cases": 14,
+        "passed": 3
+      }
+    }
+  },
+  "rows": [
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "paatu podu",
+      "understood_as": "paatu podu",
+      "expected": "play_music",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.7
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "ilayaraja paatu podu",
+      "understood_as": "ilayaraja paatu podu",
+      "expected": "play_music",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "rahman songs podunga",
+      "understood_as": "rahman songs podunga",
+      "expected": "play_music",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "youtube la vijay song podu",
+      "understood_as": "youtube la vijay song podu",
+      "expected": "play_youtube",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "paatu nippattu",
+      "understood_as": "paatu nippattu",
+      "expected": "media_control",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "song ah stop pannu",
+      "understood_as": "song ah stop pannu",
+      "expected": "media_control",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "adutha paatu",
+      "understood_as": "adutha paatu",
+      "expected": "media_control",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "next song podu",
+      "understood_as": "next song podu",
+      "expected": "media_control",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "munnadi paatu podu",
+      "understood_as": "munnadi paatu podu",
+      "expected": "media_control",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "pazhaya paatu podu",
+      "understood_as": "pazhaya paatu podu",
+      "expected": "play_music",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "konjam music podu",
+      "understood_as": "konjam music podu",
+      "expected": "play_music",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "spb songs play pannu",
+      "understood_as": "spb songs play pannu",
+      "expected": "play_music",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "youtube la kolaveri podu",
+      "understood_as": "youtube la kolaveri podu",
+      "expected": "play_youtube",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.8
+    },
+    {
+      "lang": "tanglish",
+      "category": "music",
+      "text": "pause pannu",
+      "understood_as": "pause pannu",
+      "expected": "media_control",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 1.0
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "volume jaasthi pannu",
+      "understood_as": "volume jaasthi pannu",
+      "expected": "set_volume",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.6
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "volume kammi pannu",
+      "understood_as": "volume kammi pannu",
+      "expected": "set_volume",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.5
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "sound 40 vai",
+      "understood_as": "sound 40 vai",
+      "expected": "set_volume",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.5
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "mute pannu",
+      "understood_as": "mute pannu",
+      "expected": "set_volume",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.5
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "sound on pannu",
+      "understood_as": "sound on pannu",
+      "expected": "set_volume",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.9
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "volume ah increase pannu",
+      "understood_as": "volume ah increase pannu",
+      "expected": "set_volume",
+      "got": "set_volume",
+      "passed": true,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "brightness kootu",
+      "understood_as": "brightness kootu",
+      "expected": "set_brightness",
+      "got": "open_settings_page",
+      "passed": false,
+      "ms": 0.1
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "brightness kammi pannu",
+      "understood_as": "brightness kammi pannu",
+      "expected": "set_brightness",
+      "got": "open_settings_page",
+      "passed": false,
+      "ms": 0.1
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "brightness 70 vai",
+      "understood_as": "brightness 70 vai",
+      "expected": "set_brightness",
+      "got": "set_brightness",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "dark mode on pannu",
+      "understood_as": "dark mode on pannu",
+      "expected": "set_dark_mode",
+      "got": "set_dark_mode",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "dark mode off pannu",
+      "understood_as": "dark mode off pannu",
+      "expected": "set_dark_mode",
+      "got": "set_dark_mode",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "screenshot edu",
+      "understood_as": "screenshot edu",
+      "expected": "take_screenshot",
+      "got": "take_screenshot",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "wifi settings open pannu",
+      "understood_as": "wifi settings open pannu",
+      "expected": "open_settings_page",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.6
+    },
+    {
+      "lang": "tanglish",
+      "category": "pc_settings",
+      "text": "sound konjam korai",
+      "understood_as": "sound konjam korai",
+      "expected": "set_volume",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.5
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "whatsapp open pannu",
+      "understood_as": "whatsapp open pannu",
+      "expected": "open_application",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.4
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "calculator thira",
+      "understood_as": "calculator thira",
+      "expected": "open_application",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.4
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "chrome open pannunga",
+      "understood_as": "chrome open pannunga",
+      "expected": "open_application",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "notepad thirandhu",
+      "understood_as": "notepad thirandhu",
+      "expected": "open_application",
+      "got": "add_note",
+      "passed": false,
+      "ms": 0.0
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "camera open pannu",
+      "understood_as": "camera open pannu",
+      "expected": "open_application",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "spotify thira",
+      "understood_as": "spotify thira",
+      "expected": "open_application",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "word open pannu",
+      "understood_as": "word open pannu",
+      "expected": "open_application",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "excel thira",
+      "understood_as": "excel thira",
+      "expected": "open_application",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "google la train timing thedu",
+      "understood_as": "google la train timing thedu",
+      "expected": "google_search",
+      "got": "google_search",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "gold rate search pannu",
+      "understood_as": "gold rate search pannu",
+      "expected": "google_search",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "telegram open pannu",
+      "understood_as": "telegram open pannu",
+      "expected": "open_application",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.4
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "powerpoint thira",
+      "understood_as": "powerpoint thira",
+      "expected": "open_application",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.4
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "google la biryani recipe search pannu",
+      "understood_as": "google la biryani recipe search pannu",
+      "expected": "google_search",
+      "got": "google_search",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "tanglish",
+      "category": "apps_web",
+      "text": "youtube.com open pannu",
+      "understood_as": "youtube.com open pannu",
+      "expected": "open_website",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "10 nimisham kalichu thanni kudikka remind pannu",
+      "understood_as": "10 nimisham kalichu thanni kudikka remind pannu",
+      "expected": "set_reminder",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.4
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "saayangalam 5 manikku amma ku call panna remind pannu",
+      "understood_as": "saayangalam 5 manikku amma ku call panna remind pannu",
+      "expected": "set_reminder",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.5
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "naalai kaalai 9 manikku current bill kattanum nu remind pannu",
+      "understood_as": "naalai kaalai 9 manikku current bill kattanum nu remind pannu",
+      "expected": "set_reminder",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.5
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "dhinamum kaalai 8 manikku maathirai saapida remind pannu",
+      "understood_as": "dhinamum kaalai 8 manikku maathirai saapida remind pannu",
+      "expected": "set_reminder",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.4
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "daily night 9 manikku tablet remind pannu",
+      "understood_as": "daily night 9 manikku tablet remind pannu",
+      "expected": "set_reminder",
+      "got": "set_reminder",
+      "passed": true,
+      "ms": 0.4
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "5 nimisha timer vai",
+      "understood_as": "5 nimisha timer vai",
+      "expected": "set_timer",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "20 minutes timer podu",
+      "understood_as": "20 minutes timer podu",
+      "expected": "set_timer",
+      "got": "set_timer",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "en reminders kaatu",
+      "understood_as": "en reminders kaatu",
+      "expected": "list_reminders",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "reminders enna iruku",
+      "understood_as": "reminders enna iruku",
+      "expected": "list_reminders",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "2 mani neram kalichu adupu paaka remind pannu",
+      "understood_as": "2 mani neram kalichu adupu paaka remind pannu",
+      "expected": "set_reminder",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "raathiri 10 manikku thoonga remind pannu",
+      "understood_as": "raathiri 10 manikku thoonga remind pannu",
+      "expected": "set_reminder",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "30 nimisham kalichu enakku nyabagam paduthu",
+      "understood_as": "30 nimisham kalichu enakku nyabagam paduthu",
+      "expected": "set_reminder",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "ella reminders um cancel pannu",
+      "understood_as": "ella reminders um cancel pannu",
+      "expected": "cancel_reminder",
+      "got": "cancel_reminder",
+      "passed": true,
+      "ms": 0.0
+    },
+    {
+      "lang": "tanglish",
+      "category": "reminders",
+      "text": "dhinamum madhiyam 2 manikku insulin remind pannu",
+      "understood_as": "dhinamum madhiyam 2 manikku insulin remind pannu",
+      "expected": "set_reminder",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "paal vaanganum nu note pannu",
+      "understood_as": "paal vaanganum nu note pannu",
+      "expected": "add_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "paal muttai shopping list la sethu",
+      "understood_as": "paal muttai shopping list la sethu",
+      "expected": "add_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "arisi shopping list la add pannu",
+      "understood_as": "arisi shopping list la add pannu",
+      "expected": "add_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "en notes kaatu",
+      "understood_as": "en notes kaatu",
+      "expected": "show_notes",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "shopping list kaatu",
+      "understood_as": "shopping list kaatu",
+      "expected": "show_notes",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "doctor velli kizhamai nu note pannu",
+      "understood_as": "doctor velli kizhamai nu note pannu",
+      "expected": "add_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "shopping list la enna iruku",
+      "understood_as": "shopping list la enna iruku",
+      "expected": "show_notes",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "paal ah shopping list la irundhu eduthudu",
+      "understood_as": "paal ah shopping list la irundhu eduthudu",
+      "expected": "remove_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.5
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "shopping list clear pannu",
+      "understood_as": "shopping list clear pannu",
+      "expected": "remove_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "gas book pannitten nu note pannu",
+      "understood_as": "gas book pannitten nu note pannu",
+      "expected": "add_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "en to-do list kaatu",
+      "understood_as": "en to-do list kaatu",
+      "expected": "show_notes",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "notes",
+      "text": "plumber ku call pannanum to-do list la sethu",
+      "understood_as": "plumber ku call pannanum to-do list la sethu",
+      "expected": "add_note",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "messaging",
+      "text": "ravi ku hi anupu",
+      "understood_as": "ravi ku hi anupu",
+      "expected": "send_whatsapp",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "messaging",
+      "text": "amma ku good morning sollu",
+      "understood_as": "amma ku good morning sollu",
+      "expected": "send_whatsapp",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "messaging",
+      "text": "appa ku naan late ah varuven nu anupu",
+      "understood_as": "appa ku naan late ah varuven nu anupu",
+      "expected": "send_whatsapp",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "messaging",
+      "text": "amma number 9876543210 save pannu",
+      "understood_as": "amma number 9876543210 save pannu",
+      "expected": "save_contact",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "messaging",
+      "text": "ravi number 91234 56789 save pannu",
+      "understood_as": "ravi number 91234 56789 save pannu",
+      "expected": "save_contact",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "messaging",
+      "text": "priya ku whatsapp la hi sollu",
+      "understood_as": "priya ku whatsapp la hi sollu",
+      "expected": "send_whatsapp",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "messaging",
+      "text": "en contacts kaatu",
+      "understood_as": "en contacts kaatu",
+      "expected": "list_contacts",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "messaging",
+      "text": "akka ku veetuku vandhutten nu anupu",
+      "understood_as": "akka ku veetuku vandhutten nu anupu",
+      "expected": "send_whatsapp",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "messaging",
+      "text": "thambi ku happy birthday anupu",
+      "understood_as": "thambi ku happy birthday anupu",
+      "expected": "send_whatsapp",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "messaging",
+      "text": "save panna contacts kaatu",
+      "understood_as": "save panna contacts kaatu",
+      "expected": "list_contacts",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "time enna",
+      "understood_as": "time enna",
+      "expected": "current_time",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "ippo mani evlo",
+      "understood_as": "ippo mani evlo",
+      "expected": "current_time",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "chennai weather enna",
+      "understood_as": "chennai weather enna",
+      "expected": "get_weather",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 22.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "madurai la mazhai varuma",
+      "understood_as": "madurai la mazhai varuma",
+      "expected": "get_weather",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "en computer epdi iruku",
+      "understood_as": "en computer epdi iruku",
+      "expected": "system_health",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "laptop status sollu",
+      "understood_as": "laptop status sollu",
+      "expected": "system_health",
+      "got": "system_health",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "inniku enna date",
+      "understood_as": "inniku enna date",
+      "expected": "current_time",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "coimbatore weather sollu",
+      "understood_as": "coimbatore weather sollu",
+      "expected": "get_weather",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.9
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "battery evlo iruku",
+      "understood_as": "battery evlo iruku",
+      "expected": "system_health",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "25 into 4 evlo",
+      "understood_as": "25 into 4 evlo",
+      "expected": "calculate",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "100 divided by 4 enna",
+      "understood_as": "100 divided by 4 enna",
+      "expected": "calculate",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "trichy la weather epdi",
+      "understood_as": "trichy la weather epdi",
+      "expected": "get_weather",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.9
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "inniku enna kizhamai",
+      "understood_as": "inniku enna kizhamai",
+      "expected": "current_time",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "info",
+      "text": "en pc slow ah iruku",
+      "understood_as": "en pc slow ah iruku",
+      "expected": "system_health",
+      "got": "system_health",
+      "passed": true,
+      "ms": 0.1
+    },
+    {
+      "lang": "tanglish",
+      "category": "emergency",
+      "text": "help pannunga",
+      "understood_as": "help pannunga",
+      "expected": "emergency_alert",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.3
+    },
+    {
+      "lang": "tanglish",
+      "category": "emergency",
+      "text": "enakku udhavi venum",
+      "understood_as": "enakku udhavi venum",
+      "expected": "emergency_alert",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "emergency",
+      "text": "kaapathunga",
+      "understood_as": "kaapathunga",
+      "expected": "emergency_alert",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "emergency",
+      "text": "avasaram",
+      "understood_as": "avasaram",
+      "expected": "emergency_alert",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "emergency",
+      "text": "udambu sari illa",
+      "understood_as": "udambu sari illa",
+      "expected": "emergency_alert",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "emergency",
+      "text": "naan keela vizhunthutten",
+      "understood_as": "naan keela vizhunthutten",
+      "expected": "emergency_alert",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "emergency",
+      "text": "aabathu",
+      "understood_as": "aabathu",
+      "expected": "emergency_alert",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.2
+    },
+    {
+      "lang": "tanglish",
+      "category": "emergency",
+      "text": "udhavi pannunga",
+      "understood_as": "udhavi pannunga",
+      "expected": "emergency_alert",
+      "got": "list_directory",
+      "passed": false,
+      "ms": 0.4
+    }
+  ]
+}
