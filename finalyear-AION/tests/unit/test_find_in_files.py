@@ -222,3 +222,9 @@ def test_huge_pdf_is_read_within_its_time_budget(tree, monkeypatch):
     monkeypatch.setattr(cs, "PDF_SECONDS", 0.0)  # budget used up after the first page
     hits, _ = find(tree, "needle")
     assert hits["big.pdf"]["content_match"] and hits["big.pdf"]["note"] == "only the first 1 of 5 pages were read"
+
+
+def test_pypdf_fallback_reads_the_same_pages(tree):
+    fast = [w for w, t in cs._read_pdf(tree / "College" / "offer.pdf") if "internship" in t.casefold()]
+    slow = [w for w, t in cs._read_pdf_pypdf(tree / "College" / "offer.pdf") if "internship" in t.casefold()]
+    assert fast == slow == ["page 2"]

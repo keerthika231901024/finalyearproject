@@ -182,7 +182,7 @@ From repository root:
 
 python -m pytest -q tests
 
-(unit, security and end-to-end tests: 379 at the time of writing; they use a temporary database and a
+(unit, security and end-to-end tests: 381 at the time of writing; they use a temporary database and a
 temporary home folder, and the Windows controls are replaced by stand-ins, so nothing on the PC changes.)
 
 Benchmark for the paper: `python -m backend.evaluation.benchmark` (or Evaluation > Run benchmark).
@@ -375,7 +375,7 @@ reviewing the full referenced sources.
 - The local-AI fallback requires the user to install Ollama and a ~2 GB model; it was tested with a simulated model server, not a live model, during development.
 - Tamil and Hindi understanding covers everyday commands only; other requests should be in English.
 - The scam checker is rule based: new scam wordings will be missed until a rule covers them. Its test set (30 scam + 30 genuine messages) was written by the same authors as the rules, so its score (30/30 flagged, 0/30 false alarms) measures coverage, not real-world accuracy.
-- Find in files reads files live every time, so searching a very large user folder takes minutes (see the timing in the evaluation notes); smaller folders such as Documents take seconds. Tamil words typed in Tamil script only match Tamil text ("GST நம்பர்" does not match "GST number").
+- Find in files reads files live every time. Measured on the development PC: the whole user folder (74,568 files, 64,388 read inside) took about 5 minutes; a single folder such as Documents takes seconds. PDFs are read with PDFium (pypdfium2), one at a time because PDFium is not thread-safe; without it the pure-Python pypdf fallback is many times slower. Each PDF has a time budget of 6 s, after which the result says how many pages were read. Tamil words typed in Tamil script only match Tamil text ("GST நம்பர்" does not match "GST number").
 - Caregiver check-ins run only while the PC is on and AION is open; they are not a medical alert system.
 - Brightness control works on built-in laptop screens, not most external monitors.
 - Research synthesis is extractive; LLM-written synthesis would need an API key and is not enabled.

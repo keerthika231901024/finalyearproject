@@ -139,7 +139,47 @@ def _read_zip_doc(path: Path) -> Iterator[Block]:
             yield "", _xml_text(read("content.xml"), r"</text:p>|</text:h>")
 
 
+_PDFIUM_LOCK = threading.Lock()  # PDFium is not thread-safe: one PDF call at a time
+
+
 def _read_pdf(path: Path) -> Iterator[Block]:
+    """PDF text, page by page. PDFium (the engine in Chrome, via pypdfium2) is fast; pypdf is the
+    slower pure-Python fallback when pypdfium2 is not installed."""
+    try:
+        import pypdfium2 as pdfium
+    except ImportError:
+        yield from _read_pdf_pypdf(path)
+        return
+    with _PDFIUM_LOCK:
+        try:
+            doc = pdfium.PdfDocument(str(path))
+        except pdfium.PdfiumError as exc:
+            raise ValueError("password protected" if "password" in str(exc).lower() else "could not be read") from exc
+        try:
+            pages = []
+            started = time.monotonic()
+            total = len(doc)
+            for i in range(min(total, MAX_PDF_PAGES)):
+                if i and time.monotonic() - started >= PDF_SECONDS:
+                    break
+                page = doc[i]
+                try:
+                    textpage = page.get_textpage()
+                    pages.append(textpage.get_text_range() or "")
+                    textpage.close()
+                except pdfium.PdfiumError:
+                    pages.append("")
+                finally:
+                    page.close()
+        finally:
+            doc.close()
+    for i, text in enumerate(pages, start=1):
+        yield f"page {i}", text.replace("\r\n", "\n").replace("\r", "\n")
+    if len(pages) < min(total, MAX_PDF_PAGES):
+        raise PartlyRead(f"only the first {len(pages)} of {total} pages were read")
+
+
+def _read_pdf_pypdf(path: Path) -> Iterator[Block]:
     import logging
 
     from pypdf import PdfReader
@@ -156,7 +196,7 @@ def _read_pdf(path: Path) -> Iterator[Block]:
     started = time.monotonic()
     total = len(reader.pages)
     for i, page in enumerate(reader.pages[:MAX_PDF_PAGES], start=1):
-        if i > 1 and time.monotonic() - started > PDF_SECONDS:
+        if i > 1 and time.monotonic() - started >= PDF_SECONDS:
             raise PartlyRead(f"only the first {i - 1} of {total} pages were read")
         try:
             text = page.extract_text() or ""
