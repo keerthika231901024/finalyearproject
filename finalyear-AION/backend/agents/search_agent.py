@@ -144,7 +144,30 @@ class SearchAgent(BaseAgent):
             "files": [m["path"] for m in shown],
         }
 
-    EXECUTABLE_ACTIONS = frozenset({"smart_search"})
+    def search_file_contents(self, keyword: str, directory: str,
+                             time_limit: float | None = 60) -> dict[str, Any]:
+        """Which files mention ``keyword`` (inside or in the name), and where they are.
+
+        Used by voice / assistant requests, so it stops after ``time_limit`` seconds;
+        the Find in files page runs the same scan as a background job without a limit.
+        """
+        from backend.services import content_search as cs
+
+        query = cs.parse_query(keyword)
+        folder = PathValidator.validate_read_path(directory)
+        if not folder.is_dir():
+            raise ValueError(f"Folder not found: {directory}")
+        limit = _num(time_limit, "time_limit")
+        progress = cs.Progress()
+        deadline = time.monotonic() + min(limit, 600) if limit else None
+        results, ended = cs.scan(folder, query, progress=progress, deadline=deadline, max_results=200)
+        ranked = cs.rank(results)
+        return {"action": "search_file_contents", "status": "COMPLETED", "keyword": query.raw, "path": str(folder),
+                "ended": ended, "progress": progress.to_dict(), "matches": ranked[:100],
+                "total_matches": len(ranked), "files": [r["path"] for r in ranked[:100]],
+                "message": cs.summary(query, folder, ranked, ended, progress)}
+
+    EXECUTABLE_ACTIONS = frozenset({"smart_search", "search_file_contents"})
 
     def execute(self, action: str, parameters: dict[str, Any]) -> dict[str, Any]:
         if action not in self.EXECUTABLE_ACTIONS:

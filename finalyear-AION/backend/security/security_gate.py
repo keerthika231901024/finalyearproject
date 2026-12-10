@@ -112,6 +112,8 @@ ACTION_SPECS: dict[str, ActionSpec] = {
     "system_health": ActionSpec({}, (), RiskLevel.LOW),
     "folder_size_report": ActionSpec({"directory": P_READ, "top": INT}, ("directory",), RiskLevel.LOW),
     # SearchAgent
+    "search_file_contents": ActionSpec({"keyword": TEXT, "directory": P_READ, "time_limit": ANY}, ("keyword", "directory"),
+                                       RiskLevel.LOW),
     "smart_search": ActionSpec({"directory": P_READ, "extensions": ANY, "name_contains": TEXT,
                                 "modified_within_days": ANY, "older_than_days": ANY, "min_size_mb": ANY,
                                 "max_size_mb": ANY, "recursive": ANY, "limit": ANY}, ("directory",), RiskLevel.LOW),

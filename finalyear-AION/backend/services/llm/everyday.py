@@ -261,6 +261,46 @@ def _scam_request(goal: str) -> GoalInterpretation | None:
     return _one("Check if the message is a scam", "check_scam", "ScamAgent", params)
 
 
+# "find files that mention invoice", "which file has GST number", "search inside my files for budget 2026"
+_FIND_IN_FILES = [
+    r"(?:find|search|show|list|get|locate)(?: me)?(?: all)?(?: the)?(?: my)? (?:files?|documents?|docs|pdfs?)(?: that| which)? "
+    r"(?:contain|contains|containing|mention|mentions|mentioning|talk about|talks about|talking about|have|has|having|"
+    r"include|includes|including|with the (?:word|words|text|phrase)) (?P<q>.+)",
+    r"(?:which|what) (?:files?|documents?|pdfs?) (?:has|have|contains?|mentions?|talks? about|includes?) (?P<q>.+)",
+    r"where(?: is|'s| are)(?: the| my)? (?:files?|documents?|pdfs?) (?:that|which|with)? ?(?:has|have|contains?|mentions?|talks? about|includes?|says?) (?P<q>.+)",
+    r"(?:search|look|find)(?: for)? (?P<q>.+?) (?:(?:inside|within|across) (?:all )?(?:my |the )?(?:files|documents|file contents)"
+    r"|in (?:all )?my files|in (?:the )?file contents)",
+    r"(?:search|look)(?: inside| in| within| through)? (?:all )?(?:my |the )?(?:files|documents|file contents) for (?P<q>.+)",
+    r"find in files:? (?P<q>.+)",
+]
+_PLACES = {"documents": "Documents", "downloads": "Downloads", "desktop": "Desktop", "pictures": "Pictures",
+           "music": "Music", "videos": "Videos"}
+
+
+def _find_in_files(text: str) -> GoalInterpretation | None:
+    t = text.strip().rstrip("?.!")
+    if re.search(r"\bin (?:the|their|its) (?:file ?)?names?\b", t, re.I):
+        return None  # "files containing report in the name" is a name search
+    for pattern in _FIND_IN_FILES:
+        m = re.fullmatch(pattern, t, re.I)
+        if not m:
+            continue
+        q = m.group("q").strip()
+        home = Path.home()
+        directory = str(home)
+        place = re.search(r"\s+(?:in|inside|from|under) (?:my |the )?(documents|downloads|desktop|pictures|music|videos)"
+                          r"(?: folder)?$", q, re.I)
+        if place:
+            directory = str(home / _PLACES[place.group(1).lower()])
+            q = q[:place.start()].strip()
+        q = re.sub(r"^(?:the )?(?:word|words|text|phrase|keyword)s? ", "", q, flags=re.I).strip().strip("'\u201c\u201d")
+        if not q or len(q) > 200:
+            return None
+        return _one(f"Find files that mention “{q}”", "search_file_contents", "SearchAgent",
+                    {"keyword": q, "directory": directory})
+    return None
+
+
 def interpret_everyday(goal: str, now: datetime | None = None) -> GoalInterpretation | None:
     scam = _scam_request(goal)
     if scam is not None:
@@ -268,6 +308,8 @@ def interpret_everyday(goal: str, now: datetime | None = None) -> GoalInterpreta
     text = _strip_polite(translate_command(goal))
     if scam := _scam_request(text):  # Tamil / Tanglish "இது மோசடியா?" became "is the copied message a scam"
         return scam
+    if found := _find_in_files(text):
+        return found
     low = text.lower()
     now = now or datetime.now()
     home = Path.home()

@@ -134,9 +134,19 @@ _SCAM_TA = re.compile(
     r"(?:\s*(?:இல்லையா|பாருங்க|பாருங்கள்|சொல்லுங்க|சொல்லுங்கள்|சரிபாருங்கள்|சரிபார்))*\s*[?:.\-,]*\s*")
 
 
+# "GST நம்பர் இருக்கும் ஃபைல் கண்டுபிடி", "budget பற்றிய கோப்பு எங்கே"
+_FIND_TA = re.compile(
+    r"(?P<q>.+?)\s*(?:என்று|என|னு)?\s*(?:இருக்கும்|இருக்கிற|இருக்கற|உள்ள|பற்றிய|பத்தி|வரும்|வர்ற)\s*"
+    r"(?:ஃபைல்|பைல்|கோப்பு|ஃபைல்கள்|பைல்கள்|கோப்புகள்|டாக்குமெண்ட்|ஆவணம்)\s*"
+    r"(?:எங்கே|எங்க|எது|எவை|கண்டுபிடி|கண்டுபிடிங்க|தேடு|தேடுங்க|காட்டு|காட்டுங்க)?(?:\s*(?:இருக்கு|உள்ளது))?")
+
+
 def translate_tamil(text: str) -> str | None:
     """English for an everyday Tamil command, or None when it is not one."""
     # "இது மோசடியா?" / "இந்த மெசேஜ் பாதுகாப்பானதா: <message>" - the message after it is kept as it is.
+    find = _FIND_TA.fullmatch(" ".join(text.replace("?", " ").split()).strip(" .,"))
+    if find:
+        return f"find files that mention {find.group('q').strip()}"
     scam = _SCAM_TA.match(text.strip())
     if scam:
         rest = text.strip()[scam.end():].strip()

@@ -7,6 +7,7 @@ import Onboarding from "./components/Onboarding";
 import { speak } from "./hooks/useVoice";
 import AssistantPage from "./pages/AssistantPage";
 import EvaluationPage from "./pages/EvaluationPage";
+import FindPage from "./pages/FindPage";
 import HistoryPage from "./pages/HistoryPage";
 import HomePage from "./pages/HomePage";
 import LearnedPage from "./pages/LearnedPage";
@@ -33,6 +34,7 @@ const PAGES: PageDef[] = [
   { id: "home", label: "Home", icon: "home", component: HomePage, group: "Everyday", simple: true, aliases: ["home", "home page", "start", "main page"], openable: true },
   { id: "assistant", label: "Assistant", icon: "chat", component: AssistantPage, group: "Everyday", simple: true, aliases: ["assistant", "chat"], openable: true },
   { id: "reminders", label: "Reminders & Notes", icon: "bell", component: RemindersNotesPage, group: "Everyday", simple: true, aliases: ["reminders", "reminder", "notes", "reminders and notes", "timers", "lists"], openable: true },
+  { id: "find", label: "Find in files", icon: "search", component: FindPage, group: "Everyday", simple: true, aliases: ["find in files", "find files", "file search", "search files"], openable: true },
   { id: "tools", label: "Smart Tools", icon: "grid", component: ToolsPage, group: "Work", aliases: ["smart tools", "tools"], openable: true },
   { id: "studio", label: "Workflow Studio", icon: "flow", component: WorkflowStudio, group: "Work", aliases: ["workflow studio", "studio", "workflows"], openable: true },
   { id: "research", label: "Research", icon: "doc", component: ResearchPage, group: "Work", aliases: ["research", "research papers"], openable: true },
@@ -47,7 +49,7 @@ const PAGES: PageDef[] = [
 
 /** Menu labels in Tamil (shown when the voice language is Tamil). */
 const TA_LABELS: Record<string, string> = {
-  home: "முகப்பு", assistant: "உதவியாளர்", reminders: "நினைவூட்டல் & குறிப்புகள்", tools: "ஸ்மார்ட் கருவிகள்",
+  home: "முகப்பு", assistant: "உதவியாளர்", reminders: "நினைவூட்டல் & குறிப்புகள்", find: "கோப்புகளுக்குள் தேடு", tools: "ஸ்மார்ட் கருவிகள்",
   studio: "பணிப்பாய்வு ஸ்டுடியோ", research: "ஆராய்ச்சி", learned: "கற்ற பணிப்பாய்வுகள்", history: "வரலாறு & செயல்தவிர்",
   memory: "நினைவகம்", monitor: "நேரடி கண்காணிப்பு", evaluation: "மதிப்பீடு", security: "பாதுகாப்பு", settings: "அமைப்புகள்",
   Everyday: "அன்றாடம்", Work: "வேலை", Intelligence: "நுண்ணறிவு", System: "அமைப்பு",

@@ -47,8 +47,8 @@ const GROUPS: { icon: string; tint: string; title: Record<string, string>; en: s
     ta: ["10 நிமிடம் கழித்து தண்ணீர் குடிக்க நினைவூட்டு", "பால் முட்டை ஷாப்பிங் லிஸ்ட்ல சேர்"] },
   { icon: "pc", tint: "bg-neon/15 text-neon",
     title: { en: "PC & everyday", ta: "கணினி & தினசரி", hi: "पीसी और रोज़मर्रा" },
-    en: ["Tell me about my PC", "Weather in Chennai", "Take a screenshot"],
-    ta: ["என் கணினி பற்றி சொல்லு", "சென்னை வானிலை", "நேரம் என்ன"] },
+    en: ["Tell me about my PC", "Which file has GST number?", "Weather in Chennai"],
+    ta: ["என் கணினி பற்றி சொல்லு", "GST இருக்கும் ஃபைல் கண்டுபிடி", "சென்னை வானிலை"] },
 ];
 
 type Outcome = { goal: string; ok: boolean; message: string; said?: string; output?: any; action?: string; undoId?: string | null };

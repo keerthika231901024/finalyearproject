@@ -24,7 +24,7 @@ _MARKERS = re.compile(
     r"naalai|naale|dhinamum|dhinasari|thinamum|inniku|innikku|ippo|kizhamai|mazhai|varuma|paatu|paattu|pattu|"
     r"munnadi|adutha|pazhaya|thoonga|thanni|nyabagam|neram|kaalai|madhiyam|saayangalam|saayankalam|maalai|"
     r"raathiri|rathiri|iravu|vaanganum|pannanum|vandhutten|varuven|kattanum|paaka|kudikka|saapida|ella|um|"
-    r"idhu|ithu|indha|intha)\b", re.I)
+    r"idhu|ithu|indha|intha|irukura|irukkura|kandupidi|kandupudi)\b", re.I)
 
 _PERIOD_AM = r"kaalai|kaalaila|kalaila|morning|kaalai la"
 _PERIOD_PM = r"madhiyam|mathiyam|afternoon|saayangalam|saayankalam|sayangalam|maalai|evening|raathiri|rathiri|iravu|night"
@@ -86,6 +86,13 @@ def translate_tanglish(text: str) -> str | None:
     t = _clean(text)
     if not t:
         return None
+
+    # ------------------------------------------------------------ find in files
+    m = re.fullmatch(r"(?P<q>.+?)\s+(?:nu\s+)?(?:irukura|irukkura|irukkira|ulla|pathi|patthi|vara|varra)\s+"
+                     r"(?:file|files|document|documents|pdf)\s*(?:enga|engey|edhu|ethu|thedu|thedunga|kandupidi|"
+                     r"kandupudi|kandupidinga|kaatu|kaattu)?(?:\s*(?:iruku|irukku))?", t)
+    if m:
+        return f"find files that mention {m.group('q')}"
 
     # ------------------------------------------------------------ scam check
     if re.fullmatch(r"(?:idhu|ithu|indha|intha|inda)\s*(?:message|msg|sms|link|mail|call|offer)?\s*(?:oru\s*)?"

@@ -46,7 +46,7 @@ TOOL_ACTIONS = {
     "set_reminder", "set_timer", "list_reminders", "cancel_reminder", "add_note", "show_notes", "remove_note",
     "get_weather", "open_website", "google_search", "current_time", "calculate",
     "save_contact", "list_contacts", "remove_contact", "set_emergency_contacts", "get_emergency_contacts",
-    "check_scam",
+    "check_scam", "search_file_contents",
 }
 
 
@@ -614,3 +614,85 @@ async def care_answer(check_id: int, payload: CareAnswer, svc=Depends(get_servic
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+# ------------------------------------------------------------------ find in files
+#
+# A live scan of the user's files for a keyword, run as a background job so the
+# page can show progress and a Stop button. The SecurityGate checks file_read on
+# the folder before anything is read. Results (which include short snippets of
+# file contents) stay in memory for this session only and are never logged.
+
+class FindRequest(BaseModel):
+    keyword: str
+    directory: Optional[str] = None
+
+
+_find_jobs: dict[str, dict[str, Any]] = {}
+
+
+def _find_view(job: dict[str, Any]) -> dict[str, Any]:
+    from backend.services import content_search as cs
+
+    results = cs.rank(job["results"]) if job["state"] != "running" else list(job["results"])
+    return {"id": job["id"], "state": job["state"], "ended": job.get("ended"), "keyword": job["keyword"],
+            "directory": job["directory"], "progress": job["progress"].to_dict(), "total": len(results),
+            "results": results[:300], "message": job.get("message", ""), "error": job.get("error")}
+
+
+@router.post("/find/start")
+async def find_start(payload: FindRequest, svc=Depends(get_services)):
+    import threading
+    from pathlib import Path
+
+    from backend.services import content_search as cs
+
+    directory = (payload.directory or "").strip() or str(Path.home())
+    params = {"keyword": payload.keyword, "directory": directory}
+    decision = svc.gate.evaluate("search_file_contents", params, source="tool")
+    if decision.blocked or decision.missing:
+        raise HTTPException(status_code=403, detail=decision.to_dict())
+    try:
+        query = cs.parse_query(payload.keyword)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    root = Path(decision.resolved_parameters["directory"])
+    if not root.is_dir():
+        raise HTTPException(status_code=404, detail=f"Folder not found: {directory}")
+    for old in _find_jobs.values():  # one search at a time; older results are dropped
+        old["cancel"].set()
+    _find_jobs.clear()
+    job = {"id": uuid4().hex[:12], "state": "running", "keyword": query.raw, "directory": str(root),
+           "progress": cs.Progress(), "results": [], "cancel": threading.Event()}
+    _find_jobs[job["id"]] = job
+
+    def work():
+        try:
+            results, ended = cs.scan(root, query, progress=job["progress"], cancel=job["cancel"], max_results=1000,
+                                     on_result=job["results"].append)
+            job["ended"] = ended
+            job["message"] = cs.summary(query, root, results, ended, job["progress"])
+        except Exception as exc:  # noqa: BLE001
+            job["error"] = str(exc)
+        finally:
+            job["state"] = "finished"
+
+    threading.Thread(target=work, name="aion-find", daemon=True).start()
+    return _find_view(job)
+
+
+@router.get("/find/{job_id}")
+async def find_status(job_id: str):
+    job = _find_jobs.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="That search has finished and was cleared. Search again.")
+    return _find_view(job)
+
+
+@router.post("/find/{job_id}/stop")
+async def find_stop(job_id: str):
+    job = _find_jobs.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Search not found")
+    job["cancel"].set()
+    return {"stopping": True}

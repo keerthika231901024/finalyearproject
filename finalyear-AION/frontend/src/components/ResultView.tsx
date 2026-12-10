@@ -1,3 +1,4 @@
+import { FindHitCard, openFindPage, type FindHit } from "./FindResults";
 import Icon from "./Icon";
 import { Meter } from "./Charts";
 import { fmtBytes, shortPath } from "./ui";
@@ -68,6 +69,23 @@ export default function ResultView({ action, output }: { action?: string | null;
         <ul className="mt-1 text-[13px] text-slate-400">
           {(output.contacts || []).map((c: any) => <li key={c.phone}>{c.name} · +{c.phone}</li>)}
         </ul>
+      </div>
+    );
+  }
+  if (a === "search_file_contents") {
+    const hits: FindHit[] = output.matches || [];
+    return (
+      <div className="text-sm text-slate-200">
+        <p>{output.message}</p>
+        {hits.length > 0 && (
+          <ul className="mt-2 space-y-2">
+            {hits.slice(0, 8).map((h) => <FindHitCard key={h.path} hit={h} keyword={output.keyword} />)}
+          </ul>
+        )}
+        <button onClick={() => openFindPage(output.keyword, output.path)}
+          className="mt-2 text-[13px] font-medium text-neon hover:underline">
+          {hits.length > 8 || output.ended !== "done" ? "See all results in Find in files →" : "Open in Find in files →"}
+        </button>
       </div>
     );
   }

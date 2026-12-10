@@ -67,6 +67,7 @@ class AllowedActionRegistry:
             "folder_size_report": ActionRule("folder_size_report", "file_read", "SystemAgent"),
             # Search
             "smart_search": ActionRule("smart_search", "file_read", "SearchAgent"),
+            "search_file_contents": ActionRule("search_file_contents", "file_read", "SearchAgent"),
             # Everyday agents
             "play_music": ActionRule("play_music", "file_read", "MediaAgent"),
             "play_youtube": ActionRule("play_youtube", "browser_access", "MediaAgent"),
