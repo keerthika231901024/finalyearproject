@@ -40,6 +40,7 @@ class AIONServices:
     resolver: object = None
     scheduler: object = None
     reminders: object = None
+    care: object = None
     voice: object = None
     plans: dict[str, tuple[int, object]] = field(default_factory=dict)
     # workflow_id -> what the user actually typed (for context memory)
@@ -83,6 +84,7 @@ def build_services() -> AIONServices:
     from backend.agents.settings_agent import SettingsAgent
     from backend.agents.web_info_agent import WebInfoAgent
     from backend.agents.messaging_agent import MessagingAgent
+    from backend.agents.scam_agent import ScamAgent
     from backend.services.notifier import WindowsNotifier
     from backend.services.voice import VoiceService
 
@@ -97,7 +99,7 @@ def build_services() -> AIONServices:
         research_report_agent=ResearchReportAgent(),
         extra_agents=[OrganizerAgent(), DuplicateAgent(), DocumentAgent(), SystemAgent(), SearchAgent(),
                       MediaAgent(), SettingsAgent(), ReminderAgent(), NotesAgent(), WebInfoAgent(),
-                      MessagingAgent()],
+                      MessagingAgent(), ScamAgent()],
     )
     journal = UndoJournal()
 
@@ -150,6 +152,10 @@ def build_services() -> AIONServices:
         reminders=ReminderService(event_bus, WindowsNotifier()),
         voice=VoiceService(),
     )
+    from backend.services.care import CareService
+
+    services.care = CareService(event_bus, gate, manager, WindowsNotifier())
+    services.reminders.listeners.append(services.care.on_reminders)
 
     def after_run(workflow_db_id, plan, results, duration, source):
         goal = services.original_goals.pop(plan.workflow_id, plan.goal)

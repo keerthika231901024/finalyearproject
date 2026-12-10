@@ -71,6 +71,18 @@ export default function ResultView({ action, output }: { action?: string | null;
       </div>
     );
   }
+  if (a === "check_scam") {
+    const look = output.verdict === "scam" ? "text-red-300" : output.verdict === "suspicious" ? "text-warn" : "text-good";
+    return (
+      <div className="text-sm text-slate-200">
+        <p className={`font-semibold ${look}`}>{output.title}</p>
+        <ul className="mt-1 list-disc pl-5 text-[13px] text-slate-300">
+          {(output.reasons || []).map((r: any) => <li key={r.code + r.en}>{r.en}</li>)}
+        </ul>
+        <p className="mt-1 text-[13px]">{output.advice}</p>
+      </div>
+    );
+  }
   if (a === "list_applications") {
     return <p className="text-[11px] text-slate-300">{output.message} {(output.apps || []).slice(0, 40).join(", ")}</p>;
   }

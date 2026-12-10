@@ -182,7 +182,7 @@ From repository root:
 
 python -m pytest -q tests
 
-(unit, security and end-to-end tests: 272 at the time of writing; they use a temporary database and a
+(unit, security and end-to-end tests: 349 at the time of writing; they use a temporary database and a
 temporary home folder, and the Windows controls are replaced by stand-ins, so nothing on the PC changes.)
 
 Benchmark for the paper: `python -m backend.evaluation.benchmark` (or Evaluation > Run benchmark).
@@ -230,6 +230,8 @@ Everything below works by voice or by typing, and every change can be undone.
 | Reminders & Timers | "remind me at 5 pm to call mom", "set a 10 minute timer" | Windows notification plus an in-app pop-up that is read aloud |
 | Daily medicine & routines | "remind me every day at 8 am to take my tablets", "தினமும் காலை 8 மணிக்கு மாத்திரை சாப்பிட நினைவூட்டு", Reminders page > Daily medicine | Repeats every day; a day missed while AION was closed fires once, then moves to the next day |
 | Emergency help | "help me", "emergency", "I fell down", "அவசரம்", "உதவி வேண்டும்" | Sends a WhatsApp alert to the contacts chosen in Settings > Emergency help (with the user's name, time and an optional address). HIGH risk: a large "Send help alert?" dialog asks first, answerable by voice ("yes"). Plain "help" still lists commands |
+| Caregiver check-in | Settings > Caregiver check-in (off by default) | After a daily reminder AION asks "Did you do it?" (big buttons or "yes"; "Not yet" asks again in 15 minutes, twice at most), and once a day at a chosen time "Are you okay?" ("I need help" opens the normal emergency alert). If a question is still unanswered after the chosen wait (10 to 240 minutes) **and** the user ticked an explicit consent box, AION sends one calm WhatsApp message to the emergency contacts. That message still goes through the SecurityGate (messaging permission, audit log); the consent stands in for the confirm click and is itself audit-logged. Without consent a missed check is only recorded. Works only while the PC and AION are on; a daily check-in missed by more than 3 hours is skipped rather than alarming family |
+| Scam checker | "is this message safe: <message>", "is the copied message a scam?", "இது மோசடியா?", "idhu scam ah", Home > Is this message safe? | Offline rules (`backend/services/scam_check.py`): OTP/PIN/CVV requests, KYC and account-block threats, prize and lottery bait, fees to "release" money, UPI collect / PIN-to-receive tricks, remote-access apps, fake police / "digital arrest", job scams, power-cut threats, "new number" family scams, and shortened, bare-IP or look-alike links (e.g. `sbi-kyc.xyz`). English, Tamil and Tanglish keywords. Explains each sign in plain words and points to the 1930 helpline. The message is never sent anywhere, saved or echoed back; the clipboard is read only when the user asks to check "the copied message". "No signs found" is never presented as "safe" |
 | Notes & Lists | "add milk and eggs to my shopping list", "show my notes" | Stored in the local database; removing a note can be undone |
 | WhatsApp messages | "say hi to Amma", "message Ravi saying I'll be late", "அம்மாவுக்கு ஹாய் அனுப்பு", "save Amma's number as 98765 43210" | Contacts are saved by the user in AION (Settings > WhatsApp contacts), on this PC only. Uses WhatsApp's click-to-chat link; AION presses Enter only when WhatsApp is the window in front. HIGH risk: the person and the exact words are confirmed before every message; a sent message cannot be undone |
 | Quick Answers | "weather in Chennai", "what time is it", "what is 15% of 2400", "search Google for ...", "tell me about my PC" | Weather from Open-Meteo; calculations with a restricted evaluator (no code execution) |
@@ -371,6 +373,8 @@ reviewing the full referenced sources.
 - Online voice recognition uses Google's speech service; the optional offline voice (Whisper small) works without internet but is less accurate for Tamil and slower on a CPU.
 - The local-AI fallback requires the user to install Ollama and a ~2 GB model; it was tested with a simulated model server, not a live model, during development.
 - Tamil and Hindi understanding covers everyday commands only; other requests should be in English.
+- The scam checker is rule based: new scam wordings will be missed until a rule covers them. Its test set (30 scam + 30 genuine messages) was written by the same authors as the rules, so its score (30/30 flagged, 0/30 false alarms) measures coverage, not real-world accuracy.
+- Caregiver check-ins run only while the PC is on and AION is open; they are not a medical alert system.
 - Brightness control works on built-in laptop screens, not most external monitors.
 - Research synthesis is extractive; LLM-written synthesis would need an API key and is not enabled.
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import ContactsCard from "../components/ContactsCard";
+import CaregiverCard from "../components/CaregiverCard";
 import EmergencyCard from "../components/EmergencyCard";
 import LocalAICard from "../components/LocalAICard";
 import { easyViewOn, onEasyViewChange, setEasyView } from "../services/accessibility";
@@ -172,6 +173,7 @@ export default function SettingsPage() {
 
         <ContactsCard />
         <EmergencyCard />
+        <CaregiverCard />
         <LocalAICard />
 
         <Card title="Profile">

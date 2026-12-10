@@ -212,6 +212,27 @@ class ReminderRecord(Base):
     repeat: Mapped[str] = mapped_column(String(16), default="")  # "" (once) | "daily"
 
 
+class CareCheckRecord(Base):
+    """Caregiver check-in: "Did you take your tablets?" after a daily reminder, or the daily
+    "Are you okay?". If nobody answers in time (and the user agreed to it) family is told."""
+
+    __tablename__ = "care_checks"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    kind: Mapped[str] = mapped_column(String(16))  # medicine | checkin
+    reminder_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    label: Mapped[str] = mapped_column(EncryptedText)
+    asked_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)
+    reask_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    deadline_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    snoozes: Mapped[int] = mapped_column(Integer, default=0)
+    # WAITING | CONFIRMED | HELP | ALERTED | MISSED
+    status: Mapped[str] = mapped_column(String(16), default="WAITING", index=True)
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    answer: Mapped[str] = mapped_column(String(16), default="")
+    alert_result: Mapped[str] = mapped_column(EncryptedText, default="")
+
+
 class NoteRecord(Base):
     """A quick note or a list item ("shopping" list, "todo" list...)."""
 

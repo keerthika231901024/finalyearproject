@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../components/Icon";
 import ResultView from "../components/ResultView";
+import ScamCard from "../components/ScamCard";
 import { useSecureAction } from "../hooks/useSecureAction";
 import { reply } from "../hooks/useVoice";
 import { planWorkflow } from "../services/api";
@@ -38,8 +39,8 @@ const GROUPS: { icon: string; tint: string; title: Record<string, string>; en: s
     ta: ["இளையராஜா பாட்டு போடு", "சத்தம் 40 வை", "அடுத்த பாட்டு"] },
   { icon: "chat", tint: "bg-neon/15 text-neon",
     title: { en: "Messages", ta: "செய்திகள்", hi: "संदेश" },
-    en: ["Say hi to Amma on WhatsApp", "Open WhatsApp"],
-    ta: ["அம்மாவுக்கு ஹாய் அனுப்பு", "வாட்ஸ்அப் திற"] },
+    en: ["Say hi to Amma on WhatsApp", "Is the copied message a scam?"],
+    ta: ["அம்மாவுக்கு ஹாய் அனுப்பு", "இது மோசடியா?"] },
   { icon: "bell", tint: "bg-neon/15 text-neon",
     title: { en: "Reminders & lists", ta: "நினைவூட்டல் & பட்டியல்", hi: "रिमाइंडर और सूची" },
     en: ["Remind me in 10 minutes to drink water", "Add milk to my shopping list"],
@@ -214,6 +215,7 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      <ScamCard />
       {secure.dialogs}
     </div>
   );

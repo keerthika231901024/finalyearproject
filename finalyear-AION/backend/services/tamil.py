@@ -128,8 +128,19 @@ def _when(text: str) -> tuple[str | None, str]:
     return None, rest
 
 
+_SCAM_TA = re.compile(
+    r"^(?:இது|இந்த\s*(?:மெசேஜ்|மெசேஜு|செய்தி|எஸ்எம்எஸ்|லிங்க்|லிங்கு|மெயில்|கால்)|காப்பி\s*(?:செய்த|பண்ண)\s*(?:மெசேஜ்|செய்தி))\s*"
+    r"(?:ஒரு\s*)?(?:மோசடியா|மோசடி\s*தானா|ஏமாற்று\s*வேலையா|ஏமாற்றா|பாதுகாப்பானதா|பாதுகாப்பா|உண்மையா|போலியா|ஃபிராடா|ஸ்கேமா|சரியானதா)"
+    r"(?:\s*(?:இல்லையா|பாருங்க|பாருங்கள்|சொல்லுங்க|சொல்லுங்கள்|சரிபாருங்கள்|சரிபார்))*\s*[?:.\-,]*\s*")
+
+
 def translate_tamil(text: str) -> str | None:
     """English for an everyday Tamil command, or None when it is not one."""
+    # "இது மோசடியா?" / "இந்த மெசேஜ் பாதுகாப்பானதா: <message>" - the message after it is kept as it is.
+    scam = _SCAM_TA.match(text.strip())
+    if scam:
+        rest = text.strip()[scam.end():].strip()
+        return f"is this message a scam: {rest}" if rest else "is the copied message a scam"
     t = " ".join(text.replace("?", " ").replace("!", " ").split()).strip(" .,")
     # Emergency first, before "உதவி செய்" is shortened to "உதவி" (= what can I say).
     if re.fullmatch(r"(?:எனக்கு\s*)?(?:அவசரம்|ஆபத்து|உதவி\s*(?:வேண்டும்|வேணும்|தேவை|செய்யுங்கள்|செய்யுங்க|பண்ணுங்க)|"
@@ -461,6 +472,9 @@ def tamil_reply(action: str | None, output: dict[str, Any] | None, ok: bool = Tr
         return f"{o.get('contact', '')}-க்கான மெசேஜ் வாட்ஸ்அப்பில் தயார். அனுப்ப Enter அழுத்துங்கள்."
     if action == "save_contact":
         return f"{o.get('name', '')} நம்பர் சேமிக்கப்பட்டது."
+    if action == "check_scam":
+        reasons = " ".join(str(r.get("ta", "")) for r in (o.get("reasons") or [])[:2])
+        return f"{o.get('title_ta', '')}. {reasons + ' ' if reasons else ''}{o.get('advice_ta', '')}".strip()
     if action == "emergency_alert":
         sent, typed = o.get("sent_to") or [], o.get("typed_for") or []
         if sent:

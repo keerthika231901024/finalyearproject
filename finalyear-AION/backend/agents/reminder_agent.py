@@ -164,6 +164,7 @@ class ReminderService:
         self.poll_seconds = poll_seconds
         self._now = clock or datetime.now
         self._task: asyncio.Task | None = None
+        self.listeners: list[Callable[[list[dict[str, Any]]], Any]] = []  # async, e.g. the caregiver check-in
 
     def due(self) -> list[dict[str, Any]]:
         """Returns every due reminder. One-off reminders become DONE (they fire exactly once);
@@ -201,6 +202,11 @@ class ReminderService:
                 except Exception:  # noqa: BLE001 - the in-app alert still works
                     log.exception("Windows notification failed")
             await self.events.publish("reminders", {"type": "reminder", "title": title, **item})
+        for listener in self.listeners:
+            try:
+                await listener(fired)
+            except Exception:  # noqa: BLE001 - a listener must not stop reminders
+                log.exception("Reminder listener failed")
         return fired
 
     async def _loop(self) -> None:

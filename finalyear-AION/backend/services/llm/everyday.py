@@ -238,8 +238,36 @@ def _strip_polite(text: str) -> str:
     return re.sub(r"\s*(?:please|for me|now|thanks|thank you)[.!?]*$", "", text, flags=re.I).strip(" .!?")
 
 
+# "is this message safe: <pasted message>" - checked on the raw text, before any translation,
+# so the pasted message itself is never read as a command.
+_SCAM_ASK = re.compile(
+    r"^\s*(?:(?:hey |ok )?aion[,:]?\s+)?(?:please\s+)?(?:"
+    r"(?:is|are) (?:this|these|the following|the|that|my) (?:copied |pasted )?(?:message|messages|sms|text|mail|email|link|call|whatsapp(?: message)?|offer)s? "
+    r"(?:a |an )?(?:safe|real|genuine|true|legit|legitimate|fake|scam|fraud|spam)(?: or (?:not|fake|real|a scam|scam))?"
+    r"|(?:is|are) (?:this|that|it) (?:a |an )?(?:scam|fraud|fake|spam)(?: or (?:not|real))?"
+    r"|(?:check|scan|test) (?:this|the|my|that) (?:message|sms|text|mail|email|link) (?:for (?:a )?(?:scams?|fraud|spam)|if it'?s? (?:safe|a scam|fake))"
+    r"|(?:check|scan|test) (?:the |my |this )?(?:copied|pasted) (?:message|sms|text|mail|email|link)(?: for (?:a )?(?:scams?|fraud|spam))?"
+    r"|(?:check|scan) (?:my |the )?clipboard(?: for (?:a )?(?:scams?|fraud|spam))?"
+    r"|scam check(?:er)?|check (?:for )?scams?|is it a scam"
+    r")\s*[?.!]*\s*[:\-\u2013,]?\s*", re.I)
+
+
+def _scam_request(goal: str) -> GoalInterpretation | None:
+    m = _SCAM_ASK.match(goal)
+    if not m:
+        return None
+    rest = goal[m.end():].strip().strip('"\u201c\u201d')
+    params = {"text": rest} if rest else {"from_clipboard": True}
+    return _one("Check if the message is a scam", "check_scam", "ScamAgent", params)
+
+
 def interpret_everyday(goal: str, now: datetime | None = None) -> GoalInterpretation | None:
+    scam = _scam_request(goal)
+    if scam is not None:
+        return scam
     text = _strip_polite(translate_command(goal))
+    if scam := _scam_request(text):  # Tamil / Tanglish "இது மோசடியா?" became "is the copied message a scam"
+        return scam
     low = text.lower()
     now = now or datetime.now()
     home = Path.home()

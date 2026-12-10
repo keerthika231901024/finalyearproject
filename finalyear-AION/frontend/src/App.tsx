@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ComponentType } from "react";
+import CarePrompt from "./components/CarePrompt";
 import Icon from "./components/Icon";
 import Logo from "./components/Logo";
 import { applyEasyView, easyViewOn, onEasyViewChange, readPage, setEasyView } from "./services/accessibility";
@@ -111,6 +112,11 @@ export default function App() {
           if (e.type === "reminder") {
             setAlerts((a) => [...a, { id: e.id, title: e.title || "Reminder", message: e.message }]);
             speak(`${e.title || "Reminder"}: ${e.message}`);
+          } else if (e.type === "care_question") {
+            window.dispatchEvent(new Event("aion:care"));
+          } else if (e.type === "care_closed") {
+            window.dispatchEvent(new Event("aion:care"));
+            if (e.status === "ALERTED") setAlerts((a) => [...a, { id: -e.id, title: "Check-in", message: e.alert_result }]);
           }
         } catch {
           /* ignore */
@@ -181,6 +187,7 @@ export default function App() {
         <div className="mx-auto max-w-5xl"><Current /></div>
       </section>
 
+      <CarePrompt />
       {alerts.length > 0 && (
         <div className="fixed bottom-5 right-5 z-50 w-80 space-y-2" role="alert">
           {alerts.map((a) => (

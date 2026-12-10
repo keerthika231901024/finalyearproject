@@ -23,7 +23,8 @@ _MARKERS = re.compile(
     r"kaapathu|kaappathunga|avasaram|aabathu|abathu|udhavi|udavi|udambu|vizhunthutten|vizhundhuten|vizhunthuten|"
     r"naalai|naale|dhinamum|dhinasari|thinamum|inniku|innikku|ippo|kizhamai|mazhai|varuma|paatu|paattu|pattu|"
     r"munnadi|adutha|pazhaya|thoonga|thanni|nyabagam|neram|kaalai|madhiyam|saayangalam|saayankalam|maalai|"
-    r"raathiri|rathiri|iravu|vaanganum|pannanum|vandhutten|varuven|kattanum|paaka|kudikka|saapida|ella|um)\b", re.I)
+    r"raathiri|rathiri|iravu|vaanganum|pannanum|vandhutten|varuven|kattanum|paaka|kudikka|saapida|ella|um|"
+    r"idhu|ithu|indha|intha)\b", re.I)
 
 _PERIOD_AM = r"kaalai|kaalaila|kalaila|morning|kaalai la"
 _PERIOD_PM = r"madhiyam|mathiyam|afternoon|saayangalam|saayankalam|sayangalam|maalai|evening|raathiri|rathiri|iravu|night"
@@ -85,6 +86,12 @@ def translate_tanglish(text: str) -> str | None:
     t = _clean(text)
     if not t:
         return None
+
+    # ------------------------------------------------------------ scam check
+    if re.fullmatch(r"(?:idhu|ithu|indha|intha|inda)\s*(?:message|msg|sms|link|mail|call|offer)?\s*(?:oru\s*)?"
+                    r"(?:scam|fraud|fake|safe|unmaiya|unmai|poliya|bodhaiya|ematra|emathu)\s*(?:a|ah|aa|ha|dhana|thana|thaana)?"
+                    r"(?:\s*(?:illaya|illaiya|nu)?\s*(?:paaru|paarunga|paarungo|sollu|sollunga|check pannu|check pannunga))?", t):
+        return "is the copied message a scam"
 
     # ---------------------------------------------------------------- emergency
     if _EMERGENCY.fullmatch(t):

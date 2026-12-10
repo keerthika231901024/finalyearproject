@@ -64,12 +64,14 @@ app.include_router(feature_router)
 async def start_background_services() -> None:
     services.scheduler.start()
     services.reminders.start()
+    services.care.start()
 
 
 @app.on_event("shutdown")
 async def stop_background_services() -> None:
     services.scheduler.stop()
     services.reminders.stop()
+    services.care.stop()
 
 
 @app.websocket("/ws/monitor")

@@ -46,6 +46,7 @@ TOOL_ACTIONS = {
     "set_reminder", "set_timer", "list_reminders", "cancel_reminder", "add_note", "show_notes", "remove_note",
     "get_weather", "open_website", "google_search", "current_time", "calculate",
     "save_contact", "list_contacts", "remove_contact", "set_emergency_contacts", "get_emergency_contacts",
+    "check_scam",
 }
 
 
@@ -553,3 +554,63 @@ def voice_install_help():
 
     os.startfile("ms-settings:speech")  # type: ignore[attr-defined]  # fixed Settings page, no user input
     return {"opened": True}
+
+
+# ------------------------------------------------------------- caregiver check-in
+#
+# "Did you take your tablets?" after a daily reminder, and a daily "Are you okay?".
+# Family is messaged only when the user switched it on AND ticked the consent box.
+
+class CareSettings(BaseModel):
+    medicine: Optional[bool] = None
+    checkin: Optional[bool] = None
+    checkin_time: Optional[str] = None
+    wait_minutes: Optional[int] = None
+    tell_family: Optional[bool] = None
+    consent: bool = False
+
+
+class CareAnswer(BaseModel):
+    answer: str
+
+
+@router.get("/care/settings")
+async def care_settings():
+    from backend.services import care
+
+    return {**care.settings(), "history": await asyncio.to_thread(get_services().care.history)}
+
+
+@router.post("/care/settings")
+async def save_care_settings(payload: CareSettings, svc=Depends(get_services)):
+    from backend.services import care
+
+    try:
+        saved = care.save_settings(medicine=payload.medicine, checkin=payload.checkin,
+                                   checkin_time=payload.checkin_time, wait_minutes=payload.wait_minutes,
+                                   tell_family=payload.tell_family, consent=payload.consent)
+    except PermissionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if payload.tell_family is not None:  # the consent itself is worth an audit line
+        svc.audit.record(event_type="consent", decision="GRANTED" if payload.tell_family else "REVOKED",
+                         reason="Caregiver check-in may message emergency contacts" if payload.tell_family
+                         else "Caregiver family alerts switched off",
+                         action="care_alert", capability="messaging", source="settings")
+    return saved
+
+
+@router.get("/care/pending")
+async def care_pending(svc=Depends(get_services)):
+    return {"pending": await asyncio.to_thread(svc.care.pending)}
+
+
+@router.post("/care/{check_id}/answer")
+async def care_answer(check_id: int, payload: CareAnswer, svc=Depends(get_services)):
+    try:
+        return await asyncio.to_thread(svc.care.answer, check_id, payload.answer)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

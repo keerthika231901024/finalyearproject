@@ -142,10 +142,13 @@ ACTION_SPECS: dict[str, ActionSpec] = {
     "open_website": ActionSpec({"url": URL}, ("url",), RiskLevel.LOW),
     "google_search": ActionSpec({"query": TEXT}, ("query",), RiskLevel.LOW),
     "current_time": ActionSpec({}, (), RiskLevel.LOW),
+    "check_scam": ActionSpec({"text": TEXT, "from_clipboard": ANY}, (), RiskLevel.LOW),
     "calculate": ActionSpec({"expression": TEXT}, ("expression",), RiskLevel.LOW),
     # MessagingAgent: a message to a real person cannot be taken back, so it is always confirmed.
     "send_whatsapp": ActionSpec({"contact": TEXT, "message": TEXT, "send": ANY}, ("contact", "message"), RiskLevel.HIGH),
     "emergency_alert": ActionSpec({"send": ANY}, (), RiskLevel.HIGH),
+    # Sent by the caregiver check-in only after the user agreed to it in Settings (standing consent).
+    "care_alert": ActionSpec({"kind": TEXT, "label": TEXT, "asked_at": TEXT, "send": ANY}, ("kind", "label"), RiskLevel.HIGH),
     "set_emergency_contacts": ActionSpec({"names": ANY, "note": TEXT}, ("names",), RiskLevel.LOW),
     "get_emergency_contacts": ActionSpec({}, (), RiskLevel.LOW),
     "save_contact": ActionSpec({"name": TEXT, "phone": TEXT}, ("name", "phone"), RiskLevel.LOW),

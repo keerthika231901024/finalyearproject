@@ -103,7 +103,8 @@ class MessagingAgent(BaseAgent):
 
     name = "MessagingAgent"
     EXECUTABLE_ACTIONS = frozenset({"send_whatsapp", "save_contact", "list_contacts", "remove_contact",
-                                    "emergency_alert", "set_emergency_contacts", "get_emergency_contacts"})
+                                    "emergency_alert", "care_alert", "set_emergency_contacts",
+                                    "get_emergency_contacts"})
 
     def __init__(self, opener: Callable[[str], None] | None = None, in_front: Callable[[], bool] | None = None,
                  press_enter: Callable[[], None] | None = None, sleep: Callable[[float], None] | None = None) -> None:
@@ -238,6 +239,12 @@ class MessagingAgent(BaseAgent):
                 "Please call or check on them right away.")
         if setup["note"]:
             text += f" {setup['note']}"
+        return self._send_to_emergency_contacts(text, send, "emergency_alert", "Help alert sent")
+
+    def _send_to_emergency_contacts(self, text: str, send: bool, action: str, sent_label: str) -> dict[str, Any]:
+        setup = self.get_emergency_contacts()
+        if not setup["names"]:
+            raise LookupError("No emergency contacts are set. Choose them in Settings > Emergency help.")
         results, failed = [], []
         for name in setup["names"]:
             try:
@@ -249,15 +256,30 @@ class MessagingAgent(BaseAgent):
         typed = [r["name"] for r in results if not r["sent"]]
         parts = []
         if sent:
-            parts.append(f"Help alert sent to {', '.join(sent)}.")
+            parts.append(f"{sent_label} to {', '.join(sent)}.")
         if typed:
             parts.append(f"The alert is typed for {', '.join(typed)}; press Enter in WhatsApp to send.")
         if failed:
             parts.append(f"Could not reach {', '.join(f['name'] for f in failed)}.")
         status = "COMPLETED" if results else "FAILED"
-        return {"action": "emergency_alert", "status": status, "sent_to": sent, "typed_for": typed,
+        return {"action": action, "status": status, "sent_to": sent, "typed_for": typed,
                 "failed": failed, "message_text": text, "message": " ".join(parts) or "No alert could be sent.",
                 **({"error": failed[0]["error"]} if not results else {})}
+
+    def care_alert(self, kind: str, label: str, asked_at: str = "", send: bool = True) -> dict[str, Any]:
+        """Caregiver check-in went unanswered: tell the emergency contacts (no "help needed" panic,
+        just "please check on them"). Only the CareService calls this, after the user's consent."""
+        from backend.memory.preferences import get_preference
+
+        who = get_preference("user_name", "") or "Your family member"
+        at = f" at {asked_at}" if asked_at else ""
+        if kind == "medicine":
+            text = (f"AION check-in: {who} has not confirmed \"{label}\" (reminder{at}). "
+                    "Please give them a call when you can.")
+        else:
+            text = (f"AION check-in: {who} did not answer the daily \"Are you okay?\" check{at}. "
+                    "Please call or check on them.")
+        return self._send_to_emergency_contacts(text, send, "care_alert", "Family told")
 
     def execute(self, action: str, parameters: dict[str, Any]) -> dict[str, Any]:
         if action not in self.EXECUTABLE_ACTIONS:

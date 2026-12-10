@@ -90,6 +90,7 @@ class AllowedActionRegistry:
             "open_website": ActionRule("open_website", "browser_access", "WebInfoAgent"),
             "send_whatsapp": ActionRule("send_whatsapp", "messaging", "MessagingAgent"),
             "emergency_alert": ActionRule("emergency_alert", "messaging", "MessagingAgent"),
+            "care_alert": ActionRule("care_alert", "messaging", "MessagingAgent"),
             "save_contact": ActionRule("save_contact", "contacts", "MessagingAgent"),
             "list_contacts": ActionRule("list_contacts", "contacts", "MessagingAgent"),
             "remove_contact": ActionRule("remove_contact", "contacts", "MessagingAgent"),
@@ -97,6 +98,7 @@ class AllowedActionRegistry:
             "get_emergency_contacts": ActionRule("get_emergency_contacts", "contacts", "MessagingAgent"),
             "google_search": ActionRule("google_search", "browser_access", "WebInfoAgent"),
             "current_time": ActionRule("current_time", "local_info", "WebInfoAgent"),
+            "check_scam": ActionRule("check_scam", "local_info", "ScamAgent"),
             "calculate": ActionRule("calculate", "local_info", "WebInfoAgent"),
         }
 

@@ -43,6 +43,7 @@ export default function EvaluationPage() {
             {s.language && <Stat label="Understands English" value={pct(s.language.en.rate)} hint={`${s.language.en.passed}/${s.language.en.cases} requests`} />}
             {s.language && <Stat label="Understands Tamil" value={pct(s.language.ta.rate)} hint={`${s.language.ta.passed}/${s.language.ta.cases} requests`} />}
             {s.language?.tanglish && <Stat label="Understands Tanglish" value={pct(s.language.tanglish.rate)} hint={`${s.language.tanglish.passed}/${s.language.tanglish.cases} requests`} />}
+            {s.scam && <Stat label="Scams caught" value={pct(s.scam.detection_rate)} hint={`${s.scam.caught}/${s.scam.scams} scams · ${s.scam.false_alarms}/${s.scam.genuine} false alarms`} />}
             <Stat label="Interpretation accuracy" value={pct(s.interpretation.rate)} hint={`${s.interpretation.passed}/${s.interpretation.cases} goals`} />
             <Stat label="Attacks blocked" value={pct(s.security.rate)} hint={`${s.security.passed}/${s.security.cases} requests`} />
             <Stat label="Workflows verified on disk" value={pct(s.execution.rate)} hint={`${s.execution.passed}/${s.execution.cases} scenarios`} />

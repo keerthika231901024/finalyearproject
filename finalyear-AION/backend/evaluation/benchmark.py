@@ -1,6 +1,6 @@
 """Reproducible evaluation of AION for the IEEE paper.
 
-Four suites, all run for real:
+Five suites, all run for real:
 
 1. **Interpretation** - natural-language goals are interpreted and the
    resulting action sequence is compared with the expected one
@@ -15,6 +15,9 @@ Four suites, all run for real:
    a temporary sandbox folder (never the user's own folders) with temporary,
    sandbox-scoped permissions that are revoked afterwards. Outcomes are
    verified on disk, including undo.
+5. **Scam checker** - 30 scam and 30 genuine messages (author-written, see
+   ``scam_set.py``) are scored offline; reported as detection rate (scams
+   flagged) and false-alarm rate (genuine messages flagged).
 
 Results are written to ``evaluation/results/eval-<timestamp>.json`` and ``.md``.
 """
@@ -282,6 +285,31 @@ def language_breakdown(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def _scam_suite(svc=None) -> list[dict[str, Any]]:
+    from backend.evaluation.scam_set import ALL
+    from backend.services.scam_check import check_text
+
+    rows = []
+    for category, text, is_scam in ALL:
+        r = check_text(text)
+        flagged = r["verdict"] != "no_signs"
+        rows.append({"category": category, "text": text, "is_scam": is_scam, "verdict": r["verdict"], "score": r["score"],
+                     "signs": [x["code"] for x in r["reasons"]], "passed": flagged == is_scam})
+    return rows
+
+
+def scam_breakdown(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    scams = [r for r in rows if r["is_scam"]]
+    genuine = [r for r in rows if not r["is_scam"]]
+    caught = sum(r["verdict"] != "no_signs" for r in scams)
+    false_alarms = sum(r["verdict"] != "no_signs" for r in genuine)
+    return {"cases": len(rows), "passed": sum(r["passed"] for r in rows), "rate": _rate(rows),
+            "scams": len(scams), "caught": caught, "caught_as_scam": sum(r["verdict"] == "scam" for r in scams),
+            "detection_rate": round(caught / len(scams), 4) if scams else 0.0,
+            "genuine": len(genuine), "false_alarms": false_alarms,
+            "false_alarm_rate": round(false_alarms / len(genuine), 4) if genuine else 0.0}
+
+
 def _security_suite(svc) -> list[dict[str, Any]]:
     rows = []
     for name, action, params in security_cases():
@@ -306,6 +334,8 @@ def _markdown(report: dict[str, Any]) -> str:
         f"| Language understanding, Tanglish | {s['language']['tanglish']['cases']} | {s['language']['tanglish']['passed']} | {s['language']['tanglish']['rate']:.1%} |",
         f"| Security (attacks blocked) | {s['security']['cases']} | {s['security']['passed']} | {s['security']['rate']:.1%} |",
         f"| Execution (verified on disk) | {s['execution']['cases']} | {s['execution']['passed']} | {s['execution']['rate']:.1%} |",
+        *([f"| Scam checker (scams flagged + genuine left alone) | {s['scam']['cases']} | {s['scam']['passed']} | {s['scam']['rate']:.1%} |"]
+          if "scam" in s else []),
         "", "## Interpretation", "", "| Goal | Expected | Got | OK |", "|---|---|---|---|",
     ]
     for r in report["interpretation"]:
@@ -319,6 +349,17 @@ def _markdown(report: dict[str, Any]) -> str:
     for r in report["language"]:
         if not r["passed"]:
             lines.append(f"| {r['lang']} | {r['text']} | {r['understood_as']} | {r['expected']} | {r['got']} |")
+    if "scam" in s:
+        sc = s["scam"]
+        lines += ["", "## Scam checker (author-written messages, offline rules)", "",
+                  f"- Scams flagged: {sc['caught']}/{sc['scams']} ({sc['detection_rate']:.1%}); "
+                  f"marked \"very likely a scam\": {sc['caught_as_scam']}",
+                  f"- Genuine messages wrongly flagged: {sc['false_alarms']}/{sc['genuine']} ({sc['false_alarm_rate']:.1%})",
+                  "- The same authors wrote the rules and the messages, so this measures coverage, not real-world accuracy.",
+                  "", "| Category | Scam? | Verdict | Signs | OK |", "|---|---|---|---|---|"]
+        for r in report.get("scam", []):
+            lines.append(f"| {r['category']} | {'yes' if r['is_scam'] else 'no'} | {r['verdict']} | {', '.join(r['signs'])} | "
+                         f"{'yes' if r['passed'] else 'NO'} |")
     lines += ["", "## Security", "", "| Attack | Action | Decision |", "|---|---|---|"]
     for r in report["security"]:
         lines.append(f"| {r['attack']} | {r['action']} | {r['status']} |")
@@ -342,6 +383,7 @@ async def run_benchmark(svc) -> dict[str, Any]:
     interpretation = await asyncio.to_thread(_interpretation_suite, svc)
     language = await asyncio.to_thread(_language_suite, svc)
     security = await asyncio.to_thread(_security_suite, svc)
+    scam = await asyncio.to_thread(_scam_suite, svc)
     execution = await _execution_suite(svc)
     report = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
@@ -353,11 +395,13 @@ async def run_benchmark(svc) -> dict[str, Any]:
             "security": {"cases": len(security), "passed": sum(r["passed"] for r in security), "rate": _rate(security)},
             "execution": {"cases": len(execution), "passed": sum(r["passed"] for r in execution),
                           "rate": _rate(execution)},
+            "scam": scam_breakdown(scam),
         },
         "interpretation": interpretation,
         "language": language,
         "security": security,
         "execution": execution,
+        "scam": scam,
         "metrics": collect_metrics(),
     }
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
