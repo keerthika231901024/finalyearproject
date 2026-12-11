@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <rect width="1400" height="760" fill="#fff"/>
+  <!-- trust boundary -->
+  <rect x="250" y="20" width="1130" height="720" rx="14" fill="none" stroke="#777" stroke-width="2" stroke-dasharray="10 7"/>
+  <text x="270" y="50" font-size="22" fill="#444">Local process on 127.0.0.1 · per-launch session token · restricted CORS / host / WebSocket</text>
+
+  <!-- user -->
+  <rect x="20" y="250" width="200" height="190" rx="10" fill="#f2f2f2" stroke="#333" stroke-width="2"/>
+  <text x="120" y="290" font-size="24" font-weight="bold" text-anchor="middle">User</text>
+  <text x="120" y="325" font-size="19" text-anchor="middle">voice or text</text>
+  <text x="120" y="352" font-size="19" text-anchor="middle">English, Tamil,</text>
+  <text x="120" y="379" font-size="19" text-anchor="middle">Tanglish</text>
+  <text x="120" y="412" font-size="17" text-anchor="middle" fill="#555">yes / no confirm</text>
+  <line x1="220" y1="320" x2="290" y2="320" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+
+  <!-- interpreter -->
+  <rect x="295" y="250" width="230" height="140" rx="10" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="410" y="288" font-size="22" font-weight="bold" text-anchor="middle">Interpreter</text>
+  <text x="410" y="320" font-size="18" text-anchor="middle">deterministic rules;</text>
+  <text x="410" y="346" font-size="18" text-anchor="middle">optional LLM rewrite to</text>
+  <text x="410" y="372" font-size="18" text-anchor="middle">a closed command set</text>
+  <line x1="525" y1="320" x2="580" y2="320" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+
+  <!-- planner -->
+  <rect x="585" y="250" width="170" height="140" rx="10" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="670" y="300" font-size="22" font-weight="bold" text-anchor="middle">Planner</text>
+  <text x="670" y="334" font-size="18" text-anchor="middle">ordered tasks</text>
+  <text x="670" y="360" font-size="18" text-anchor="middle">(action, params)</text>
+  <line x1="755" y1="320" x2="810" y2="320" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+
+  <!-- gate -->
+  <rect x="815" y="80" width="300" height="440" rx="12" fill="#e8e8e8" stroke="#000" stroke-width="3"/>
+  <text x="965" y="118" font-size="25" font-weight="bold" text-anchor="middle">SecurityGate</text>
+  <g font-size="18">
+    <rect x="835" y="138" width="260" height="62" rx="6" fill="#fff" stroke="#333"/>
+    <text x="965" y="164" text-anchor="middle">1. allowlist + typed schema</text>
+    <text x="965" y="188" text-anchor="middle" fill="#555">73 actions, no extra params</text>
+    <rect x="835" y="212" width="260" height="62" rx="6" fill="#fff" stroke="#333"/>
+    <text x="965" y="238" text-anchor="middle">2. resolve &amp; validate</text>
+    <text x="965" y="262" text-anchor="middle" fill="#555">paths, names, URLs, apps</text>
+    <rect x="835" y="286" width="260" height="62" rx="6" fill="#fff" stroke="#333"/>
+    <text x="965" y="312" text-anchor="middle">3. capability permission</text>
+    <text x="965" y="336" text-anchor="middle" fill="#555">per folder / global, TTL</text>
+    <rect x="835" y="360" width="260" height="62" rx="6" fill="#fff" stroke="#333"/>
+    <text x="965" y="386" text-anchor="middle">4. risk tier</text>
+    <text x="965" y="410" text-anchor="middle" fill="#555">HIGH needs explicit confirm</text>
+    <rect x="835" y="434" width="260" height="62" rx="6" fill="#fff" stroke="#333"/>
+    <text x="965" y="460" text-anchor="middle">5. audit record</text>
+    <text x="965" y="484" text-anchor="middle" fill="#555">every decision logged</text>
+  </g>
+  <line x1="1115" y1="320" x2="1170" y2="320" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+
+  <!-- executor + agents -->
+  <rect x="1175" y="120" width="190" height="400" rx="10" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="1270" y="156" font-size="22" font-weight="bold" text-anchor="middle">Executor</text>
+  <text x="1270" y="182" font-size="18" text-anchor="middle" fill="#555">re-checks gate</text>
+  <g font-size="17" text-anchor="middle">
+    <text x="1270" y="222">File · Organizer</text>
+    <text x="1270" y="250">Search · Document</text>
+    <text x="1270" y="278">Media · Settings</text>
+    <text x="1270" y="306">Apps · Web info</text>
+    <text x="1270" y="334">Reminder · Notes</text>
+    <text x="1270" y="362">Messaging</text>
+    <text x="1270" y="390">Scam checker</text>
+    <text x="1270" y="418">Research</text>
+    <text x="1270" y="458" fill="#555">no shell / no</text>
+    <text x="1270" y="482" fill="#555">generated code</text>
+  </g>
+
+  <!-- rejected requests go back to the user -->
+  <line x1="815" y1="470" x2="560" y2="470" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+  <text x="690" y="458" font-size="17" text-anchor="middle" fill="#333">refused: 403 / 409</text>
+  <text x="560" y="500" font-size="17" fill="#555">ask permission or</text>
+  <text x="560" y="524" font-size="17" fill="#555">confirmation, or block</text>
+  <!-- executor writes to the store -->
+  <polyline points="1190,520 1190,575 520,575 520,605" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+  <!-- stores -->
+  <rect x="300" y="610" width="430" height="100" rx="10" fill="#f2f2f2" stroke="#333" stroke-width="2"/>
+  <text x="515" y="648" font-size="21" font-weight="bold" text-anchor="middle">SQLite store (DPAPI-encrypted)</text>
+  <text x="515" y="680" font-size="17" text-anchor="middle">27 personal-data columns · HMAC blind index</text>
+  <rect x="1060" y="610" width="305" height="100" rx="10" fill="#f2f2f2" stroke="#333" stroke-width="2"/>
+  <text x="1212" y="648" font-size="21" font-weight="bold" text-anchor="middle">Undo journal + audit</text>
+  <text x="1212" y="680" font-size="17" text-anchor="middle">Recycle Bin, inverse operations</text>
+  <line x1="1270" y1="520" x2="1270" y2="605" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+</svg>

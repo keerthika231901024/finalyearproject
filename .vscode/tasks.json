@@ -3,12 +3,38 @@
 	"tasks": [
 		{
 			"label": "AION Backend",
-			"type": "shell",
-			"command": "cmd.exe",
+			"type": "process",
+			"command": "C:\\Users\\jayas\\Downloads\\finalyear project\\.venv\\Scripts\\python.exe",
 			"args": [
-				"/c",
-				"cd /d \"C:\\Users\\jayas\\Downloads\\finalyear project\\finalyear-AION\" && \"C:\\Users\\jayas\\Downloads\\finalyear project\\.venv\\Scripts\\python.exe\" -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000"
+				"-m",
+				"uvicorn",
+				"backend.main:app",
+				"--reload",
+				"--host",
+				"127.0.0.1",
+				"--port",
+				"8000"
 			],
+			"options": {
+				"cwd": "C:\\Users\\jayas\\Downloads\\finalyear project\\finalyear-AION"
+			},
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "AION Frontend",
+			"type": "process",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"run",
+				"dev",
+				"--",
+				"--host",
+				"127.0.0.1"
+			],
+			"options": {
+				"cwd": "C:\\Users\\jayas\\Downloads\\finalyear project\\finalyear-AION\\frontend"
+			},
 			"isBackground": true,
 			"problemMatcher": []
 		}
